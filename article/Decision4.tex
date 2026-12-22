@@ -1,0 +1,599 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[paper=a4paper,margin=21mm,top=23mm,bottom=22mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools,booktabs,longtable,array,graphicx,microtype,enumitem,textcomp}
+\usepackage[table]{xcolor}
+\usepackage{fancyhdr,lastpage,xurl,titlesec,needspace,pdfpages,adjustbox}
+\definecolor{ink}{HTML}{123A51}
+\definecolor{teal}{HTML}{006862}
+\definecolor{quiet}{HTML}{415F72}
+\definecolor{warm}{HTML}{994728}
+\definecolor{rulegray}{HTML}{BDD0D1}
+\definecolor{pale}{HTML}{EDF5F3}
+\definecolor{body}{HTML}{152937}
+\usepackage[colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal,pdfdisplaydoctitle=true,bookmarksopen=false,pdfencoding=auto]{hyperref}
+\usepackage{bookmark}
+\usepackage{upquote}
+\usepackage{etoolbox}
+\hypersetup{pdftitle={Deciding perfect four-player XOR games},pdfsubject={Deciding perfection},pdfauthor={Fouad Belhia}}
+\setlist{itemsep=1.5pt,topsep=4pt,parsep=0pt,leftmargin=1.55em}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\parindent=0pt
+\parskip=4.2pt plus 1.5pt minus 1.5pt
+\setlength{\emergencystretch}{3em}
+\widowpenalty=10000 \clubpenalty=10000
+\finalhyphendemerits=8000
+\hyphenpenalty=3200
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{ink}Deciding perfect four-player XOR games}
+\fancyhead[R]{\sffamily\footnotesize\color{quiet}Fouad Belhia}
+\fancyfoot[L]{\sffamily\footnotesize\color{quiet}Quantum information\quad\textcolor{teal}{/}\quad 2026-12-22\quad\textcolor{teal}{/}\quad \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}
+\fancyfoot[R]{\sffamily\small\color{ink}\bfseries\thepage\quad\textcolor{quiet}{/}\quad\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.42pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{3}
+\titleformat{\section}[block]{\sffamily\bfseries\color{ink}\fontsize{19}{22.2}\selectfont}{}{0pt}{}
+\titleformat{\subsection}[block]{\sffamily\bfseries\color{teal}\fontsize{12.2}{14.6}\selectfont}{}{0pt}{}
+\titleformat{\subsubsection}[block]{\sffamily\bfseries\color{ink}\fontsize{11.3}{13}\selectfont}{}{0pt}{}
+\titlespacing*{\section}{0pt}{3pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{7pt}{0pt}
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlength{\tabcolsep}{6pt}
+\setlength{\LTpre}{5pt}\setlength{\LTpost}{5pt}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\passthrough}[1]{#1}
+\newcommand{\pandocbounded}[1]{#1}
+\newcommand{\formula}[2]{\begin{equation*}
+\adjustbox{max width=.907\linewidth}{$\displaystyle #1$} #2
+\end{equation*}}
+\usepackage{mathrsfs}
+\providecommand{\longhookrightarrow}{\hookrightarrow}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\setlength{\emergencystretch}{5em}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\newcommand{\sousTitre}[1]{{\sffamily\color{quiet}\large #1\par}}
+\newcommand{\plaque}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-20pt\relax}{\color{ink}#1}}\endgroup\par\medskip}
+\DeclareUnicodeCharacter{2011}{-}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2295}{\ensuremath{\oplus}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2124}{\ensuremath{\mathbb Z}}
+\DeclareUnicodeCharacter{03B3}{\ensuremath{\gamma}}
+\DeclareUnicodeCharacter{03C9}{\ensuremath{\omega}}
+\DeclareUnicodeCharacter{03B4}{\ensuremath{\delta}}
+\DeclareUnicodeCharacter{00B7}{\textperiodcentered}
+\DeclareUnicodeCharacter{21D4}{\ensuremath{\iff}}
+\begin{document}
+\color{body}
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{1pt plus 1pt}
+\setlength{\belowdisplayshortskip}{3pt plus 2pt}
+\section{Deciding perfect four-player XOR games}\label{Paper}
+
+{\sffamily\large Contributed by Fouad Belhia\par}
+\medskip
+
+\textbf{Abstract.} We resolve the four-player case of the decision problem posed by Bene Watts and Helton. Given an explicit table of XOR clauses, each asking all four players, we decide in polynomial time whether the commuting-operator value is one. In every positive instance a perfect finite-dimensional tensor-product strategy exists. The criterion also applies to sums of four answers modulo a binary-encoded integer \(r\ge 2\). The key is an integral lifting theorem. Passing to the free nilpotent group of class two in each player preserves exactly the signed count vectors of simultaneous relations, even for disconnected question projections. A finite quotient yields both the strategy and a bounded-communication protocol for summing arbitrarily many promised targets. Our Lean 4 development proves the equivalences for projective measurements, together with the correctness of the decision program and a polynomial bound on its cost in an explicit bit-cost RAM model. Code and proofs at \url{https://github.com/Foubel/four-player-xor-decision}.
+
+\Needspace{6\baselineskip}\subsection{1. Introduction and main results}\label{sec:1}
+
+Bene Watts and Helton's abelian test decides perfection for three players. The Klein game shows why it fails for four. Retaining pairwise commutators suffices because the target sum only sees signed clause counts. We lift these counts even when we cannot lift a prescribed tuple of group elements.
+
+A table has a finite nonempty set \(E\) of \(n\) labelled clauses. Player \(i\in\{1,2,3,4\}\) has a finite alphabet \(Q_i\) and receives \(q_i(e)\) on clause \(e\). The referee samples \(e\) with probability \(p_e>0\), with \(\sum_e p_e=1\). Fix an integer \(r\ge 2\). The players win when the sum of their answers in \(\mathbb Z/r\) is \(t_e\). Repeated question tuples, even with different targets, are allowed. Each clause asks all four players. Inactive letters can be removed and reinserted with arbitrary measurements.
+
+In the commuting model each question is assigned a projective measurement with \(r\) outcomes on a common complex Hilbert space. Projections of different players commute. On a unit vector the joint probability is the squared norm after applying the four projections. Write \(\omega_{\rm co}\) for the supremum of the winning probability over these strategies. In the finite tensor model each player measures one factor of a finite tensor product. A perfect strategy wins on every clause.
+
+A word in the clauses and their formal inverses projects to four words in the question letters. Its count vector \(u\in\mathbb Z^E\) records positive occurrences minus negative occurrences. Let \(\mathcal O_2\) consist of the count vectors of words trivial in each projected free group modulo its third lower central subgroup.
+
+\textbf{Theorem 1 (four players).} The following conditions are equivalent.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(\omega_{\rm co}=1\).
+\item
+  There is a perfect finite-dimensional tensor-product strategy.
+\item
+  For every \(u\in\mathcal O_2\), \(\sum_e u_e t_e=0\) in \(\mathbb Z/r\).
+\item
+  There is a bound \(b\) depending only on the table and \(r\) such that for every public length \(N\) the sum \(\sum_{j=1}^N t_{e_j}\) can be computed exactly with at most \(b\) bits of deterministic interactive communication. Player \(i\) sees only \((q_i(e_j))_{j=1}^N\). The protocol must work on every sequence from \(E^N\).
+\end{enumerate}
+
+There is a decision algorithm polynomial in the binary length of the explicit input. No probability comparisons beyond identifying the support are needed. Both \(b\) and the logarithm of the sufficient local dimension admit polynomial upper bounds. In particular with \(c_n=\binom n2\) the binary case uses at most \(1+c_n^2\) qubits per player and at most \(4c_n^2\) bits of communication in total, independently of \(N\). The finite tensor supremum is one in precisely the same cases by sandwiching it between perfect attainment and the commuting supremum. For \(r=2\), failure gives exponentially small classical bias for the XOR of \(N\) independent targets drawn from a fixed full-support law. In the positive case that bias has a uniform positive lower bound for the fixed game.
+
+The four-player result answers a question about \textbf{deciding perfection}. It does not evaluate arbitrary values below one, find all perfect strategies or handle equations omitting players. The communication objective aggregates the targets into one residue. Winning each round of a parallel repetition is a different objective.
+
+\Needspace{5\baselineskip}\subsubsection{The decision problem beyond three players}
+
+\href{https://arxiv.org/abs/1801.00821}{Bene Watts, Harrow, Kanwar and Natarajan} characterized perfect commuting-operator play by the absence of a word refutation and gave a polynomial-time algorithm for symmetric XOR games (Theorems 6.1 and 2.1 of the full version). \href{https://arxiv.org/pdf/2010.16290v2\#page=14}{Bene Watts and Helton} proved that for three players a perfect equatorial GHZ strategy exists whenever the commuting-operator value is one. Immediately after Theorem 2.7 they asked whether any finite-time decision algorithm exists beyond three players. \href{https://dspace.mit.edu/server/api/core/bitstreams/f0efc4db-98f8-4b91-bafc-74a92eaa507c/content\#page=229}{Bene Watts's thesis} singles out four players and asks for a generalization of the noPREF criterion (Chapter 6, p. 229). \href{https://arxiv.org/pdf/2505.01628v1\#page=2}{Hughes and Helton} reiterated the decision question in 2025.
+
+In the notation of Bene Watts and Helton, Section 2.1.3, \(G^E\) is generated by the central sign \(\sigma\) and same-player pairs \(x_i^{(\alpha)}x_j^{(\alpha)}\) of question involutions. The subgroup \(H^E\) is generated by products of two signed clauses. Write \(K_{\rm BH}\) for their \(K\), the normal closure in \(G^E\) of commutators of two such pairs within one player. Their Theorem 2.6, equation (2.35), states for three players that
+\formula{[\sigma]_{K_{\rm BH}}\in[H^E]_{K_{\rm BH}}
+\quad\Longleftrightarrow\quad \sigma\in H^E.}{}
+Thus abelianizing the even player factors preserves the sign test.
+
+In \href{https://arxiv.org/pdf/2010.16290v2\#page=57}{Appendix A.5.1}, equations (A.60)--(A.62), Bene Watts and Helton suggest looking for a normal subgroup preserving sign membership and point to iterated commutators, discussing the \(k\)-th lower central term of \(H^E\). We use this intuition in a different form. We pass to signed free words and quotient each ambient player group by its third lower central subgroup. What we lift is a count vector. Preserving an entire tuple of projections would be too strong in general, as the nine-clause example in \hyperref[sec:3]{Section~3} shows.
+
+For clarity, the involutions in the original binary game give exactly the ordered test used here. Take a sequence of clauses in which each projected sequence can be erased by successive deletions of adjacent equal letters. The endpoints of any deleted pair have opposite original parities, since an even number of positions between them were previously erased. Assign alternating signs to the clause sequence, starting with a positive sign. Every projected deletion is now a free cancellation, regardless of the deletion order in each factor. Conversely, forgetting the signs in a freely cancelling word gives an involutive cancellation. In either direction the total binary target is unchanged. The obstruction is precisely a simultaneous cancellation of odd charge.
+
+The equality \(\mathcal O=\mathcal O_2\) resolves the four-player case of that decision question for arbitrary finite question sets and supports, with one question to each player in every clause. For cyclic outputs, \href{https://arxiv.org/pdf/2111.14928v2\#page=32}{Bene Watts, Helton and Klep} already gave an abstract subgroup criterion for general modular linear equations (Theorems 3.8 and 5.12, §5.3.2). Our algorithm treats sums with every coefficient equal to one, including composite moduli.
+
+\href{https://arxiv.org/abs/2608.11139}{Tang, Zhu, Bai, Wang and Chen} proved exact circuit lifting for at most three active questions per player and used degree-two Magnus coefficients to exclude refutations of the Klein game (Theorems 3.1 and 4.2). Their Section 5 (pp.~16--17) poses four questions. We discuss the support and Magnus questions in \hyperref[sec:3]{Section~3}.
+
+\href{https://doi.org/10.5281/zenodo.24799281}{Zixuan He} (3 December 2026) constructed a perfect finite-dimensional strategy for the Klein game, settled the minimum-cardinality question and proved robustness for at most three active questions per player (Theorems 3, 2 and 1, respectively). The construction already uses a degree-two truncation modulo eight and a signed subgroup character. Our result gives finite attainment for arbitrary finite alphabets, without a new uniform robustness estimate. A \href{https://doi.org/10.5281/zenodo.24766568}{separate paper by He} gives a finite-quotient criterion for state-dependent parity constraints (Theorem 1). The issue here is why a finite quotient always suffices for perfect four-player XOR games.
+
+\textbf{Proof outline.} \hyperref[sec:2]{Section~2} lifts signed counts by contracting disconnected joins and clearing the four projections in turn. \hyperref[sec:3]{Section~3} computes the resulting lattice by two integer kernels. \hyperref[sec:4]{Section~4} converts a failed test into a gap and a successful test into finite measurements. \hyperref[sec:5]{Section~5} gives the decision algorithm with its bit bound. \hyperref[sec:6]{Section~6} proves the communication equivalence. \hyperref[sec:7]{Section~7} records the scope of formal verification.
+
+\Needspace{6\baselineskip}\subsection{2. The integral lifting theorem}\label{sec:2}
+
+Let \(E\) be a nonempty finite set of labelled clauses, with surjective maps \(\pi_i:E\to E_i\) for \(1\le i\le k\). Write \(\widehat D\) and \(\widehat F_i\) for the free groups on the clauses and on the letters of player \(i\), and \(\widehat p_i\) for the induced homomorphisms. Use the conventions
+\formula{[x,y]=xyx^{-1}y^{-1},\qquad {}^x y=xyx^{-1},\qquad
+ \gamma_1 G=G,\qquad \gamma_{j+1}G=[G,\gamma_jG].}{}
+ The exponent vector of a word is denoted by \(\operatorname{ab}\). Define
+\formula{\mathcal O=\operatorname{ab}\Big(\bigcap_i\ker\widehat p_i\Big),
+ \qquad
+ \mathcal O_s=\operatorname{ab}\Big(\bigcap_i
+     \widehat p_i^{-1}(\gamma_{s+1}\widehat F_i)\Big).}{}
+ Thus \(K=\mathcal O_1\) is the integer kernel of all letter margins.
+
+\textbf{Theorem 2 (integral lifting).} For \(1\le k\le 3\) one has \(\mathcal O=K\). For \(k=4\) one has \(\mathcal O=\mathcal O_2\).
+
+\Needspace{6\baselineskip}\subsubsection{Contractions}
+
+The join of a set of players is the equivalence relation on \(E\) generated by their letter equalities. We call the join connected if it has one class. The lattices above split over the classes of the full join. Indeed, deleting all clauses outside one class amounts in each projection to deleting the letters outside that class. Such a homomorphism preserves all \(\gamma_j\). Conversely, concatenate words from the separate classes. We can therefore assume that the full join is connected.
+
+For four players, suppose the join of a triple \(S\) is disconnected. Some clauses \(e,f\) in distinct classes of this join agree at the omitted player, as seen by following a path in the full join across classes. Let \(L\) be the class of \(e\). Identify \(e\) with \(f\) and, for each player, identify their two letters. Retain all other clause labels, even if some resulting tuples coincide. Write \(q\) for the clause quotient. It has a section on free groups given by
+\formula{s(qz)=
+ \begin{cases}
+ f e^{-1} z & z\in L,\\
+ z & z\notin L .
+ \end{cases}}{}
+ Both choices of representative for \(qe=qf\) give \(f\). In each player of \(S\), membership in \(L\) is determined by the letter, so the same formula defines a compatible section on letters. At the omitted player the prefix disappears. Thus \(q\) and \(s\) preserve the defining word conditions. On exponent vectors their composite \(sq\) subtracts \((\sum_{z\in L}u_z)(e-f)\) from \(u\), writing clauses as coordinate vectors. This sum is zero for \(u\in K\) by the margins of any player in \(S\). Consequently the contraction preserves all the stated lattices up to isomorphism. It reduces the number of clauses and preserves connectivity of the full join. Repetition makes every triple connected.
+
+Now fix \(o\in E\) and set \(o=1\) and \(\pi_i(o)=1\) in the respective free groups. Denote the resulting groups by \(D,F_i\), their maps by \(p_i\) and their kernels by \(R_i\). This computes the same lattices, with the coordinate of \(o\) recovered by zero total sum. In one direction erase \(o\). In the other substitute \(e o^{-1}\) for each remaining generator \(e\), which induces the corresponding substitution on letters. The quotient by the product of any collection of \(R_i\) is free on the classes of its join other than the class of \(o\). In particular, a connected join gives the entire group as the product of the kernels.
+
+\Needspace{6\baselineskip}\subsubsection{Clearing up to three projections}
+
+For two players the image of \((p_1,p_2)\) is the fibre product \(P=F_1\times_W F_2\) over \(W=D/(R_1R_2)\). Indeed, representatives of a compatible pair differ by an element of \(R_1R_2\), so their cosets intersect. Write \(q_i:F_i\to W\) for the quotient maps and choose sections \(s_i\) by freeness of \(W\). If \((a,b)\in P\) with \(a\in\gamma_j F_1\) and \(b\in\gamma_j F_2\), set \(t=q_1a=q_2b\). Then
+\formula{(a,b)=(a,s_2t)\,(s_1t,s_2t)^{-1}\,(s_1t,b)\in\gamma_j P.}{}
+ The first and last factors are the images of \(a,b\) under the maps \(u\mapsto(u,s_2q_1u)\) and \(v\mapsto(s_1q_2v,v)\). The middle factor comes from \(t^{-1}\in\gamma_j W\) under \((s_1,s_2)\). Surjectivity onto \(P\) now gives a lift in \(\gamma_j D\).
+
+For the third player we use the following elementary fact. If \(A,B\) are normal in \(F\), \(AB=F\), and \(F/A,F/B\) are free, then
+\formula{\begin{aligned}
+ A\cap B\cap\gamma_2 F&=[A,B],\\
+ A\cap B\cap\gamma_3 F&=[[F,A],B]\,[A,[F,B]] .
+ \end{aligned}}{}
+ To prove either equality, quotient by the displayed right side and call the quotient \(G\), retaining the names \(A,B\) for the images. Choose subgroups \(U\le A\), \(V\le B\) mapping isomorphically to \(G/B\), \(G/A\), respectively. Such sections exist since the quotients are still free. Then \(A=U(A\cap B)\) and \(B=V(A\cap B)\). In the first case \(A,B\) commute, so \(\gamma_2G=\gamma_2U\,\gamma_2V\). In the second case \([A,B]\) is central, \(B\) centralizes \([A,A]\) and \(A\) centralizes \([B,B]\). Modulo \([A,B]\) the subgroups \([A,A]\) and \([U,U]\) coincide, as do \([B,B]\) and \([V,V]\). Since \(A\cap B\) centralizes both \([A,A]\) and \([B,B]\), we get
+\formula{\gamma_3G=[A,[A,A]]\,[B,[B,B]]=\gamma_3U\,\gamma_3V .}{}
+ In both cases the two projections detect the two factors separately, proving the equalities.
+
+Suppose three players have connected join and \(p_i(x)\in\gamma_jF_i\) for \(j=2\) or \(3\) and all three \(i\). Use the two-player lift to clear the first two projections by multiplying by a word in \(\gamma_jD\). The remaining third projection lies in \(A\cap B\cap\gamma_j F_3\), where \(A=p_3R_1\), \(B=p_3R_2\) and \(AB=F_3\). The quotients are free by the join description. Each commutator on the corresponding right side above lifts to \(R_1\cap R_2\cap\gamma_jD\) by lifting its entries. This clears the third projection too. Taking \(j=2\) proves the assertion for up to three players, the one-player case following directly from surjectivity.
+
+\Needspace{6\baselineskip}\subsubsection{The colouring lemma}
+
+Let \(A,B,C\) be normal subgroups of a group \(F\) with \(AB=AC=BC=F\) and \(F/A,F/B,F/C\) free of finite rank. Then
+\formula{A\cap B\cap C\cap\gamma_3F
+ =J:=[[A,B],C]\,[[B,C],A]\,[[C,A],B].}{}
+ The right side is contained in the left side. Work in \(G=F/J\) and use \(A,B,C\) for the images. Each pair commutator subgroup centralizes the remaining subgroup. Since \([A,A]\le[A,BC]=[A,B][A,C]\) and cyclically,
+\formula{[G,G]=[A,B][B,C][C,A],\qquad
+ \gamma_3G=M_A M_B M_C,\qquad M_A=[G,[B,C]],}{}
+ with cyclic definitions for \(M_B,M_C\). It suffices to prove that \(p:G\to U=G/A\) is injective on \(M_A\). Indeed \(p\) kills the other two factors, and the same argument applies cyclically.
+
+Choose a free basis \(X\) of \(U\). Each signed letter \(x^{\pm1}\) has lifts in both \(B\) and \(C\). Consider simple commutators
+\formula{[g_1,[g_2,\ldots,[g_{r-1},g_r]\ldots]],\qquad r\ge3,}{}
+ whose entries lift a prescribed list of signed letters. Colour each entry by its chosen subgroup \(B\) or \(C\), using both colours.
+
+\textbf{Independence of the lifts and colours.} If one entry is changed by a factor in a normal subgroup \(L\), the change in the value lies in the corresponding iterated subgroup commutator with \(L\) at that position and the indicated normal subgroups at the others. This follows by induction from
+\formula{[ab,c]={}^a[b,c]\,[a,c],\qquad [a,bc]=[a,b]\,{}^b[a,c].}{}
+ An iterated commutator involving all three subgroups \(A,B,C\) vanishes. Reading from the inside, the first two distinct subgroups place the value in their pair commutator subgroup, which is normal and centralizes the third.
+
+For a change of lift within \(B\) the difference lies in \(A\cap B\). If both colours occur among the other entries, use \(A\) at the changed position. If all other entries are in \(C\), observe that
+\formula{[A\cap B,C]\le[A,C]\cap[B,C]\le Z(G),
+ \qquad [A\cap B,[C,C]]=1 .}{}
+ The subgroup \([A,C]\cap[B,C]\) centralizes \(B\) and \(A\), which generate \(G\). The second identity follows from \([C,C]\le[C,A][C,B]\). Thus a bracket with one \(C\) entry is central and dies at the next bracket, while a bracket with a longer expression in \(C\) is already trivial. This proves independence of the lift, also with \(B,C\) exchanged.
+
+Changing a single colour while keeping the colouring mixed leaves both colours among the other entries. The difference of the two lifts lies in \(A\), so the value again stays unchanged. All mixed colourings of \(r\ge3\) positions are connected by such changes. One can first reduce to a single \(B\) position, then move it by adding a second \(B\) before removing the first. In particular every mixed value lies in \(M_A\), by putting different colours at the innermost pair. A list using only one underlying basis letter gives the identity, by putting powers of the same lift at the innermost pair and the other colour further out.
+
+\textbf{Generation.} Let \(V\) be the subgroup generated by these mixed values. It is normal in \(G\). Indeed, \(A\) centralizes \([B,C]\), and conjugation by a lift in \(B\) of a signed basis letter multiplies a generator by a commutator with one extra entry. These lifts together with \(A\) generate \(G\). Modulo \(V\) every bracket of a basis lift in \(B\) with a basis lift in \(C\) is central. The subgroups \(B,C\) are generated by their respective basis lifts together with \(A\cap B,A\cap C\). The brackets in \([A\cap B,C]\) and \([B,A\cap C]\) are central by the preceding calculation and its counterpart with \(B,C\) exchanged. Hence \([B,C]\) is central modulo \(V\), so \(V=M_A\).
+
+\textbf{Injectivity.} Induct on a subset \(S\subseteq X\) supporting a product \(m\) of mixed values and their inverses with \(p(m)=1\). The empty case is immediate. For \(z\in S\), choose the section \(d:U\to G\) taking \(z\) to a lift in \(C\) and every other basis letter to a lift in \(B\). Every term involving \(z\) and another letter is fixed by \(dp\), by independence of the colouring. The same holds for terms involving only \(z\), since they are trivial.
+
+All conjugates of these terms are also fixed by \(dp\). Indeed, each term centralizes \(A\), so conjugating it by \(g\) or by \(dp(g)\) gives the same result. Their normal closure \(N\) therefore lies in \(d(U)\). Its image under \(p\) is killed by the endomorphism erasing \(z\). Write \(m=n m_0\) with \(n\in N\) and \(m_0\) a product on \(S\setminus\{z\}\). Erasing \(z\) in \(p(m)=1\) gives \(p(m_0)=1\). Induction gives \(m_0=1\), and \(n=1\) follows from injectivity of \(p\) on \(d(U)\). This proves the colouring lemma.
+
+\Needspace{6\baselineskip}\subsubsection{Four players}
+
+After the contractions, every triple has connected join. Take a word representing a vector in \(\mathcal O_2\). Clear its first three projections by a correction in \(\gamma_3D\) as above. Its fourth projection belongs to
+\formula{A\cap B\cap C\cap\gamma_3 F_4,\qquad
+ A=p_4R_1,\quad B=p_4R_2,\quad C=p_4R_3 .}{}
+ The three other connected triples give \(AB=AC=BC=F_4\), and the single quotients are free. The colouring lemma puts the fourth projection in \(J\). Each factor of \(J\) lifts to \(R_1\cap R_2\cap R_3\cap\gamma_3D\) by lifting the entries of its commutators. Dividing by such a lift clears the last projection and preserves the exponent vector. Reversing the lattice isomorphisms from the contractions proves \(\mathcal O_2\subseteq\mathcal O\) on the original support. The reverse inclusion is immediate.
+
+\textbf{Subgroup formulation.} Write \(G=\prod_i\widehat F_i\) and let \(H\) be the image of the clause group in \(G\). Then \(\mathcal O=\mathcal O_2\) is equivalent to
+\formula{H\cap\gamma_3G\ \subseteq\ [H,H].}{}
+ Indeed, a word mapping into \(\gamma_3G\) differs from a word mapping to one by a word of zero counts exactly when its image lies in \([H,H]\). This uses the surjection of the derived subgroup of the clause group onto \([H,H]\). The distinction between \([H,H]\) and \(\gamma_3H\) matters even for nine clauses, as \hyperref[sec:3]{Section~3} shows in pointed coordinates.
+
+\textbf{Intersection lemma.} For kernels \(A,B,C\) of identifications of a finite pointed free basis of \(F\), the weaker hypothesis \(ABC=F\) gives
+\[
+ [A,B]\cap[B,C]\cap[C,A]\cap\gamma_3 F=J,
+\]
+with \(J\) as in the colouring lemma. \hyperref[sec:A]{Appendix~A} proves this variant independently of the reduction to connected triples in Theorem 2.
+
+\Needspace{5\baselineskip}\subsubsection{Relation to subdirect products}
+
+When every two-player question graph is connected, normalization at a base clause makes the subgroup generated by the clauses surject onto each pair of factors. The commutator argument of \href{https://arxiv.org/pdf/1205.6175v1\#page=12}{Bridson, Howie, Miller and Short}, Proposition 3.2(1), then gives the class-two reduction directly. For general subdirect products, \href{https://arxiv.org/pdf/1802.09325v2\#page=10}{Mayr and Ruškuc}, Theorem 4.1(a), give the corresponding inclusion for the symmetric commutator of the pair kernels. The additional step is to recover all the required exponent relations when pair projections have infinite index.
+
+The two-kernel identities also follow from \href{https://arxiv.org/pdf/math/0303050\#page=26}{Donadze, Inassaridze and Porter}, Theorem 21. For three kernels this formula requires a further joint surjectivity condition that fails in the Klein example. The colouring lemma admits an alternative proof by pairing two sections in the quotient by the symmetric commutator and applying the free-group tensor-square calculation of \href{https://groupoids.org.uk/pdffiles/non-abel-tensor.pdf\#page=6}{Brown, Johnson and Robertson}, Remark 3 and Proposition 6.
+
+\Needspace{6\baselineskip}\subsection{3. Computing the obstruction lattice}\label{sec:3}
+
+\Needspace{6\baselineskip}\subsubsection{A faithful class-two model}
+
+Fix an order on the active letters of each player. On one alphabet of size \(d\) take pairs \((a,c)\) of integral vectors with coordinates \(a_l\) and \(c_{lh}\) for \(l<h\), and use
+\formula{(a,c)(a',c')=(a+a',c+c'+B(a,a')),\qquad
+ B(a,a')_{lh}=a_l a'_h .}{}
+ Bilinearity gives associativity, inverse \((-a,-c+B(a,a))\) and central commutator \(B(a,a')-B(a',a)\). The letter \(l\) maps to \((\mathbf e_l,0)\). This realizes the free group modulo \(\gamma_3\). Indeed, in the class-two quotient, interchanging neighbouring signed letters costs a central pair commutator to the corresponding signed power. Every word is therefore a sorted product of integer letter powers times a product of commutators with ordered distinct indices. The first coordinates detect all letter powers. With these zero, the independent second coordinates detect all remaining commutator exponents. The images also generate all the coordinates. This proof includes a one-letter or empty alphabet.
+
+Take the product of the four models. The same notation \(B\) denotes the coordinatewise bilinear map, with no cross terms between players. For the moment use all \(n\) clauses and no basepoint. Let \(g_e=(a_e,0)\) be their images, \(A\) the matrix of first-coordinate columns \(a_e\) and \(C\) the matrix with columns
+\formula{C_{ef}=B(a_e,a_f)-B(a_f,a_e), \quad e<f .}{}
+ We order the clauses once. The sorted product \(\prod_e g_e^{u_e}\) has second coordinate
+\formula{b(u)=\sum_{e<f} u_e u_f B(a_e,a_f)}{}
+ even for negative powers, since \(B(a_e,a_e)=0\). Other words with the same counts give precisely the translates of \(b(u)\) by \(C_*=\operatorname{im}_{\mathbb Z} C\). Arbitrary corrections can be appended as products of commutators with zero counts. Consequently
+\formula{\mathcal O_2=\{u\in\ker_{\mathbb Z} A : b(u)\in C_*\}.
+ }{\tag{1}}
+ On \(\ker A\) the map \(b\) is additive modulo \(C_*\) by multiplying two sorted products and collecting them again. If \(U\) is an integer kernel basis of \(A\) in columns, let \(D\) have columns \(b(U_j)\). Then
+\formula{\mathcal O_2=\{Uz:(z,y)\in\ker_{\mathbb Z}[D\mid -C]\}.
+ }{\tag{2}}
+ Compute generators of this second kernel and check the target on their images. Both signs for the correction block give the same projection. Redundant generating sets also work. There is no step of passing from rational null vectors to an assumed integral basis.
+
+\textbf{Bit complexity.} The two integer kernels can be computed in polynomial time by the Hermite algorithm of Kannan and Bachem. \hyperref[sec:C.1]{Appendix~C.1} gives the reduction and distinguishes it from the reference procedures in Lean. \hyperref[sec:5]{Section~5} gives the algorithm for which we formally bound the bit cost.
+
+\Needspace{6\baselineskip}\subsubsection{Why rational tests fail}
+
+For \(Au=0\), expansion of \(B(Au,Au)=0\) yields the equality over the integers
+\formula{2b(u)=\sum_{e<f}u_eu_f C_{ef}. }{\tag{3}}
+ Thus the quotient of the margin kernel by the obstruction lattice is killed by two. Rationalizing (1) would always lose this distinction. In particular for odd \(r\), annihilating \(\mathcal O_2\) is equivalent to annihilating the entire margin kernel, by multiplying each vector by two and then cancelling two \textbf{in the target}.
+
+\Needspace{6\baselineskip}\subsubsection{The support and Magnus questions of Tang et al.}
+
+\textbf{A test for the support alone.} Take a nonempty support \(E\) of distinct four-player question tuples, with \(n=|E|\). In the notation of Tang et al., equations (2.4)--(2.7), \(L_E\) is the reduction modulo two of the integer margin kernel \(K\), and \(R_E\) is spanned by the parities of balanced words. The following criterion applies in particular to their second question about \(E\subseteq[4]^4\). Define \(\phi:K\to\mathbb Z^{h}/C_*\) by \(\phi(u)=b(u)+C_*\), where \(h\) is the number of rows of \(C\). Then
+\formula{L_E/R_E\ \cong\ K/\mathcal O_2\ \cong\ \operatorname{im}\phi .}{}
+Indeed the alternating-sign argument of \hyperref[sec:1]{Section~1} gives \(R_E=\mathcal O\bmod 2\) in both directions. Theorem 2 identifies this with \(\mathcal O_2\bmod 2\). The kernel of reduction on \(K\) is \(2K\), since \(2Av=0\) over the integers implies \(Av=0\). Equation (3) gives \(2K\subseteq\mathcal O_2\), so reduction induces the first isomorphism. The second follows from additivity and (1).
+
+In particular \(R_E\subsetneq L_E\) exactly when some column of \(D\) in (2) lies outside the integer column span of \(C\). Equivalently, one can compute a basis for \(K\) and generators for \(\mathcal O_2\) as in (2) and compare the ranks of their reductions over \(\mathbb F_2\). Their rank difference is the dimension of the displayed quotient. By Tang et al., Proposition 2.2, the targets admitting perfect play but no perfect GHZ-equatorial realization are exactly \(R_E^\perp\setminus L_E^\perp\). Thus there are
+\formula{2^{n-\dim R_E}-2^{n-\dim L_E}}{}
+such bit assignments. This is an effective criterion independent of the target. It gives no list of support types up to symmetry. For \(E\subseteq[4]^4\), He, Theorem 2, proves that the minimum size is eight and that every minimizer is the Klein support up to local relabellings and player permutations. Minimum cardinality and inclusion-minimality are distinct questions.
+
+\textbf{What degree two detects.} Fix a base clause \(o\) and use its question as the distinguished letter in each player. Consider even-length lists of unsigned clauses with odd target sum. For four players a true refutation exists if and only if some such list satisfies all the integral degree-one and mixed degree-two equations of Tang et al., Lemmas 4.3--4.4, equations (4.1)--(4.3), in every player. Here we use (4.1) to form the alternating word and impose only (4.2)--(4.3) on it.
+
+Necessity follows from free cancellation. Conversely let \(u\) be the alternating signed counts of a list passing those tests. The linear and ordered mixed coefficients are precisely the first and upper-triangular second coordinates above after erasing the distinguished letter. The pointed projections therefore vanish in class two. Replace each pointed question generator \(x_q\) by \(x_q x_{q_i(o)}^{-1}\) in the unpointed group of player \(i\). This substitution preserves \(\gamma_3\). On consecutive positive and negative positions the base letters cancel, recovering the unpointed alternating projection. Hence \(u\in\mathcal O_2\). By Theorem 2 another signed word with those counts cancels exactly. Forgetting its signs yields a true refutation because its target sum is still odd. The original list need not itself cancel.
+
+The fourth question in Tang et al. asks about repeated clauses in Cayley games for arbitrary finite groups \(H\). Their construction has \(|H|\) players. At order four, the cyclic and Klein cases already follow from their Theorems 4.1 and 4.2, respectively. Our extension concerns arbitrary four-player tables. It leaves the general group question open.
+
+\Needspace{6\baselineskip}\subsubsection{The Klein support}
+
+An explicit witness uses the eight clauses of the Klein game. Write \(\oplus\) for bitwise addition of two-bit indices and put
+\formula{P_a=(a,a,a,a),\qquad Q_a=(a,a\oplus1,a\oplus2,a\oplus3),\quad 0\le a\le3.}{}
+ The vector \(u=\sum_a(P_a-Q_a)\) has zero margins. The first player's margins identify each pair of opposite counts. The remaining translations force the four positive-side counts to agree. Thus the margin kernel is \(\mathbb Zu\). Erase letter zero in each factor and take a bilinear form \(\beta\) on the other three basis vectors with values in \(\mathbb Z/4\), with \(\beta_{12}=\beta_{23}=1,\ \beta_{13}=-1\) and all other entries zero. Use it as the cocycle of a class-two group as above. Summing the forms on the four players gives the pairing of clauses
+\formula{\begin{aligned}
+ B'(P_a,P_b)&=0,&
+ B'(P_a,Q_b)&=B'(Q_b,P_a)=\mathbf 1_{a=2},\\
+ B'(Q_a,Q_b)&=c_{a\oplus b},&
+ (c_0,c_1,c_2,c_3)&=(0,1,-1,1).
+ \end{aligned}}{}
+ Indeed the mixed sums are row or column sums of \(\beta\) with the zero letter included, and the last sum runs once through all four translates. This pairing is symmetric with zero diagonal modulo four. Every ordering with counts \(u\) therefore gives the same sum of second coordinates, namely \(-4+2(1-1+1)=2\bmod 4\). This excludes \(u\). By (3) the exact lattice is \(2\mathbb Z u\). In particular a binary target supported on just one clause passes the class-two test and fails the margin test. This example and the use of degree-two coefficients have precursors described in \hyperref[sec:1]{Section~1}.
+
+\Needspace{6\baselineskip}\subsubsection{A stronger simultaneous lifting statement fails}
+
+Adjoin a ninth isolated clause \(s=(4,4,4,4)\) and take \(P_0\) as basepoint. In the pointed group on the first eight clauses put \(w=P_1P_2P_3Q_0^{-1}Q_1^{-1}Q_2^{-1}Q_3^{-1}\). All its projections belong to \(\gamma_2\), so those of \([w,s]\) belong to \(\gamma_3\). Suppose some word in \(\gamma_3\) realized these same four projections. Dividing \([w,s]\) by it would give a word \(h\) trivial in all four projections and congruent to \([w,s]\) modulo \(\gamma_3\). Divide \(h\) further by its specialization at \(s=1\), which is in \(\gamma_3\) and projects trivially. We now have a product
+\formula{h=\prod_j y_j s^{\epsilon_j} y_j^{-1},\qquad
+ \epsilon_j\in\{1,-1\}, \qquad \sum_j\epsilon_j=0}{}
+ with \(y_j\) in the old free group. In each player the kernel of erasing the new letter is free on its conjugates by the old free group, by the reduced normal form of a free product. Map each such basis element \(a s_i a^{-1}\) to \(a\). It follows that \(w'=\prod_j y_j^{\epsilon_j}\) projects trivially everywhere. Modulo \(\gamma_3\), \(h=[w',s]\) since the conjugation corrections are central. Reading the independent commutators with \(s\) forces \(w'\) and \(w\) to have the same counts. Restoring the basepoint would give \(u\in\mathcal O\), a contradiction. This is why the proof splits components at the level of exponent lattices.
+
+\Needspace{6\baselineskip}\subsection{4. Perfect strategies and finite-dimensional realization}\label{sec:4}
+
+We prove \(1\Rightarrow3\Rightarrow2\Rightarrow1\) in Theorem 1. Put \(\zeta=\exp(2\pi i/r)\) and let \(\mu_r\) be the group generated by \(\zeta\). A free relation of nonzero charge gives a positive lower bound on the loss of every strategy for the given input law. In the other direction we use the class-two relations to construct a character, first on an integral group and then on a finite one.
+
+\Needspace{6\baselineskip}\subsubsection{A gap from a single word}
+
+Fix a commuting strategy with unit vector \(\xi\) and projections \(P_{i,q,z}\) for answers \(z\in\mathbb Z/r\). Define the unitaries
+\formula{U_{i,q}=\sum_z\zeta^z P_{i,q,z},\qquad
+ T_e=\prod_{i=1}^4 U_{i,q_i(e)} .}{}
+ For each clause \(e\) the products \(P_{e,z}=\prod_i P_{i,q_i(e),z_i}\) over answer tuples \(z\) are mutually orthogonal projections summing to the identity. If the conditional loss on this clause is \(\varepsilon_e\), then
+\formula{\|(T_e-\zeta^{t_e}I)\xi\|^2
+ =\sum_z|\zeta^{\sum_i z_i}-\zeta^{t_e}|^2\|P_{e,z}\xi\|^2
+ \le 4\varepsilon_e .}{}
+ The norm is unchanged when we invert both \(T_e\) and the scalar phase, as follows by multiplying the difference by \(-\zeta^{-t_e}T_e^{-1}\).
+
+Suppose \(w=e_1^{\sigma_1}\cdots e_L^{\sigma_L}\), with \(\sigma_j\in\{1,-1\}\), projects to the identity in all four free groups. Its charge is \(s=\sum_j\sigma_j t_{e_j}\) in \(\mathbb Z/r\). Put \(V_j=T_{e_j}^{\sigma_j}\) and \(\lambda_j=\zeta^{\sigma_j t_{e_j}}\). We may group factors by player while preserving the order within each player. Free cancellation gives \(\prod_j V_j=I\) on the whole space. Telescoping gives
+\formula{(1-\zeta^s)\xi
+ =\sum_{j=1}^L (V_1\cdots V_{j-1})
+ (V_j-\lambda_j I)\xi\,\prod_{k>j}\lambda_k .}{}
+ In this order each error estimate is applied to \(\xi\) itself. With \(p_*=\min_e p_e>0\) and \(\varepsilon=\sum_e p_e\varepsilon_e\), each summand has norm at most \(2\sqrt{\varepsilon/p_*}\). Thus
+\formula{p_*|1-\zeta^s|^2\le 4L^2\varepsilon . }{\tag{4}}
+ If the commuting supremum is one, the loss can be arbitrarily small for this fixed word, even if the Hilbert space varies. Hence \(s=0\) in \(\mathbb Z/r\). The target annihilates \(\mathcal O\), which equals \(\mathcal O_2\) by Theorem 2. This proves \(1\Rightarrow3\).
+
+\Needspace{6\baselineskip}\subsubsection{Positive operator-valued measurements}
+
+The same bound holds for commuting POVMs. An abstract state can first be represented by its cyclic vector in the GNS representation. Give each player a separate auxiliary register with one input block and \(r\) output blocks. The register is shared by all questions of that player. For a single question with effects \(E_z\) let \(W\) be the column with entries \(\sqrt{E_z}\). Then \(W^*W=I\) and
+\formula{D=\begin{pmatrix}0&W^*\\ W&I-WW^*\end{pmatrix}}{}
+ is a self-adjoint unitary, since \((I-WW^*)W=0\). Measure the output blocks with the input block assigned to outcome zero, conjugating these projections by \(D\). Their compressions to the input block are \(E_z\) because \(D\) maps this block into the output blocks by \(W\).
+
+Functional calculus keeps the square roots in the \(C^*\)-algebra generated by the player's effects. Different players' operators still commute on the enlarged space. In a clause each register occurs in just one measurement factor. Taking the matrix entry of the joint product between all input blocks gives exactly the product of the four compressions. Initializing the registers in these blocks preserves all joint probabilities.
+
+\Needspace{6\baselineskip}\subsubsection{The pointed character}
+
+Assume condition 3. Choose any clause \(o\) of the original table. In each alphabet erase the base letter \(q_i(o)\) by sending it to the identity. Use the class-two coordinates of \hyperref[sec:3]{Section~3} on the remaining \(d_i=|q_i(E)|-1\) letters. Denote the integral clause elements by \(\widetilde g_e=(a_e,0)\) and their subgroup by \(H_{\mathbb Z}\). In each player block \(a_e\) is zero or a basis vector. In particular \(\widetilde g_o=1\) and \(B(a_e,a_e)=0\) for every \(e\).
+
+Set \(\tau_e=t_e-t_o\). Take a relation among the \(\widetilde g_e\) for \(e\ne o\) with counts \(u_e\). Substituting \(e o^{-1}\) for \(e\) gives an unpointed class-two relation as in \hyperref[sec:2]{Section~2}. Its count at \(o\) is \(-\sum_{e\ne o}u_e\), so its charge is \(\sum_{e\ne o}u_e\tau_e\). Conversely erasing the basepoint in any unpointed relation preserves this charge since the total count is zero. Thus condition 3 says exactly that the assignment
+\formula{\chi_{\mathbb Z}\colon H_{\mathbb Z}\longrightarrow\mu_r,\qquad
+ \widetilde g_e\longmapsto\zeta^{\tau_e}}{}
+ defines a character. Indeed, any two words for one element differ by a relation. This works also for disconnected tables and repeated clauses.
+
+\Needspace{6\baselineskip}\subsubsection{A bound for the reduction modulus}
+
+Use \(A,C,b,C_*\) from \hyperref[sec:3]{Section~3} for the \textbf{pointed} table with clause \(o\) omitted. Write
+\formula{L=\operatorname{im}_{\mathbb Z} A,\qquad
+ J=\{c\mid (0,c)\in H_{\mathbb Z}\}.}{}
+ Commutators give \(C_*\subseteq J\). Every element of \(J\) is \(b(u)\) plus a vector of \(C_*\) for some \(Au=0\), so (3) gives \(2J\subseteq C_*\). In particular \(J\) and \(C_*\) have the same saturation, where the saturation of a lattice consists of the integral points in its rational span.
+
+Choose a nonzero minor of order equal to the rank in each of \(A\) and \(C\). Let \(\Delta_A,\Delta_C\) be their absolute determinants, using one at rank zero. Then
+\formula{\Delta_A\operatorname{sat} L\subseteq L,\qquad
+ \Delta_C\operatorname{sat} J
+ =\Delta_C\operatorname{sat} C_*\subseteq C_*\subseteq J .}{}
+ Indeed, the chosen columns form a basis of the rational column space. Restriction to the chosen rows is injective there, and Cramer's rule on those rows clears all coefficients by the determinant. Each column of either matrix has at most one nonzero entry per player, equal to \(\pm1\). Its Euclidean norm is at most two. By Hadamard's inequality,
+\formula{\Delta_A\Delta_C
+ \le 2^{\operatorname{rank} A+\operatorname{rank} C}
+ \le 2^{(n-1)+\binom{n-1}{2}}=2^{c_n},
+ \qquad c_n=\binom n2 .}{}
+
+
+We claim that \(\chi_{\mathbb Z}\) factors through coordinate reduction modulo \(m_0=r\Delta_C\Delta_A\). Put \(k=r\Delta_C\). Bilinearity of \(B\) makes the dilation
+\formula{\delta_k(a,c)=(ka,k^2c)}{}
+ a homomorphism. On each clause generator it agrees with the \(k\)th power because \(B(a_e,a_e)=0\). Hence it preserves \(H_{\mathbb Z}\) and \(\chi_{\mathbb Z}(\delta_k(y))=\chi_{\mathbb Z}(y)^k=1\) throughout that subgroup, by equality of the two characters on generators.
+
+Take \(x=(m_0a,m_0c)\in H_{\mathbb Z}\) in the reduction kernel. Since \(a\in\operatorname{sat} L\), we can lift \(\Delta_A a\) to \(y=(\Delta_A a,b)\in H_{\mathbb Z}\). The first coordinates cancel and
+\formula{x\delta_k(y)^{-1}=(0,kd),\qquad d=\Delta_A c-kb .}{}
+ Now \(d\in\operatorname{sat} J\), so \((0,\Delta_C d)\) belongs to \(H_{\mathbb Z}\). Its \(r\)th power is \((0,kd)\), proving \(\chi_{\mathbb Z}(x)=1\).
+
+The dilation saves a factor of two in this argument. Taking the ordinary power \(y^k\) introduces a term \(\binom k2 B(\Delta_A a,\Delta_A a)\), whose divisibility by \(k\) can fail for even \(k\). The power \(y^{2k}\) would ensure divisibility but would require matching the first coordinate at modulus \(2m_0\).
+
+For \textbf{binary answers}, write \(m_0=2^\nu h\) with \(h\) odd. If \((a,c)\) reduces to the identity modulo \(2^\nu\), then
+\formula{(a,c)^h=(ha,hc+\binom h2 B(a,a))}{}
+ reduces to the identity modulo \(m_0\) since \(h\) divides \(\binom h2\). Raising a sign to the odd power \(h\) preserves it, so reduction modulo \(2^\nu\) suffices. As \(\nu\le 1+c_n\), the fixed modulus \(2^{1+c_n}\) works for every binary table with \(n\) clauses.
+
+\Needspace{6\baselineskip}\subsubsection{The finite groups and their character}
+
+Take \(m=m_0\), or one of the powers of two just proved sufficient in the binary case. Let \(G_i\) be the group of all class-two coordinate pairs on the \(d_i\) letters over \(\mathbb Z/m\), with the same multiplication as in \hyperref[sec:3]{Section~3}. Put \(g_{i,q_i(o)}=1\) and \(g_{i,q}=(\mathbf e_q,0)\) for each other active letter. The reduced clauses and the descended character satisfy
+\formula{\begin{gathered}
+ g_e=(g_{i,q_i(e)})_{i=1}^4,\qquad
+ H=\langle g_e\mid e\in E\rangle\le\prod_iG_i,\\
+ \chi\colon H\longrightarrow\mu_r,\qquad
+ \chi(g_e)=\zeta^{t_e-t_o}.
+ \end{gathered}}{}
+ These are the groups and character used for communication in \hyperref[sec:6]{Section~6}. For a product of \(N\) clauses the character recovers the phase of the target sum after multiplication by \(\zeta^{N t_o}\).
+
+\Needspace{6\baselineskip}\subsubsection{Synchronized clocks}
+
+Identify \(\ell^2(\prod_iG_i)\) with \(\bigotimes_i\ell^2(G_i)\) and use left translations \(L_g|x\rangle=|gx\rangle\). The unit vector
+\formula{v=\frac{1}{\sqrt{|H|}}\sum_{h\in H}\overline{\chi(h)}\,|h\rangle}{}
+ satisfies \(L_g v=\chi(g)v\) for \(g\in H\), by changing variables from \(h\) to \(gh\). The conjugation in the coefficients fixes the sign of the phase. Put \(\beta_1=t_o\) and \(\beta_2=\beta_3=\beta_4=0\). Thus the local unitaries \(\zeta^{\beta_i}L_{g_{i,q}}\) have tensor product eigenvalue \(\zeta^{t_e}\) on \(v\) for each clause \(e\). The first player's phase applies even to the base letter.
+
+The translations may have orders that do not divide \(r\). To obtain observables of period \(r\), give each player a clock with basis indexed by \(j\in\mathbb Z/r\) and prepare the joint state
+\formula{|\Psi\rangle=\frac{1}{\sqrt r}\sum_{j\in\mathbb Z/r}
+ |j,j,j,j\rangle\otimes v ,}{}
+ grouping each clock with its player's group register. Write \([j]\) for the representative in \(\{0,\ldots,r-1\}\). For question \(q\) of player \(i\), set \(g=g_{i,q}\) and define
+\formula{S_{i,q}|j,x\rangle
+ =\zeta^{\beta_i}|j+1,g^{[j+1]-[j]}x\rangle .}{}
+ This is a permutation of the basis times a phase. The exponents telescope over one circuit of the clock, so \(S_{i,q}^r=I\). At an ordinary step the four translations act on \(v\) by \(\chi(g_e)\), and at the return to zero they act by \(\chi(g_e)^{1-r}=\chi(g_e)\). Synchronization makes the step the same for all four players. Including the phase \(\zeta^{t_o}\) and reindexing the clock sum gives
+\formula{\left(\bigotimes_i S_{i,q_i(e)}\right)|\Psi\rangle
+ =\zeta^{t_e}|\Psi\rangle .}{}
+
+
+For an explicit measurement use the local matrix
+\formula{(R_{i,q})_{(z,h),(j,x)}
+ =r^{-1/2}\mathbf 1_{\{x=g^{[j]}h\}}\,
+    \zeta^{(z-\beta_i)j}.}{}
+ It is unitary, being a controlled permutation followed by a Fourier transform with shifted output labels. Direct substitution gives \(R_{i,q}S_{i,q}=\operatorname{diag}_{z,h}(\zeta^z)R_{i,q}\). Player \(i\) applies \(R_{i,q}\) and reads \(z\), equivalently measuring the projections \(R_{i,q}^*\Pi_z R_{i,q}\) with \(\Pi_z\) selecting first coordinate \(z\). For each answer tuple \(z\) and tuple of group labels \(h\), the amplitude \(a_{z,h}\) in the transformed state therefore satisfies
+\formula{(\zeta^{\sum_i z_i}-\zeta^{t_e})a_{z,h}=0 .}{}
+ Primitivity of \(\zeta\) forces every losing amplitude to vanish. This proves \(3\Rightarrow2\). Acting on the full tensor product by extending each local measurement by identities gives a commuting strategy, so \(2\Rightarrow1\).
+
+\Needspace{6\baselineskip}\subsubsection{Dimension}
+
+Write \(D_i=d_i+\binom{d_i}{2}\le c_n\). The local space \(\mathcal H_i=\mathbb C^r\otimes\ell^2(G_i)\) has dimension \(r m^{D_i}\). Since \(m\le r2^{c_n}\), we obtain
+\formula{\log_2\dim\mathcal H_i
+ \le \log_2 r+c_n(\log_2 r+c_n).}{}
+ For \(r=2\) the fixed power of two above gives a total of
+\formula{4+(1+c_n)\sum_{i=1}^4 D_i\le 4+4(1+c_n)c_n}{}
+ distributed qubits, including the four clock qubits. The formula also covers a single clause, when all group registers are trivial.
+
+\hyperref[sec:B]{Appendix~B} sharpens the binary modulus to obtain the resource bounds in Theorem~1.
+
+\Needspace{6\baselineskip}\subsection{5. A polynomial-time decision algorithm}\label{sec:5}
+
+We give a decision algorithm that avoids integer normal forms. Use the unpointed clauses of \hyperref[sec:3]{Section~3} and write \(s,u\) for the absolute maximal-rank minors of \(A,C\) as in \hyperref[sec:4]{Section~4}. The proof of descent works on these generators with the unshifted target. In this case \(su\le 2^{a}\) with \(a=n+\binom n2\). Hence the test over the reduced group with modulus \(m_0=rsu\) is exact. If the integral test passes, every word trivial modulo \(m_0\) has zero charge. The converse follows by reducing integral relations. One may compute \(s,u\) by fraction-free elimination with row and column pivoting, or avoid even this calculation as follows.
+
+\textbf{A modulus depending only on the input sizes.} Put \(M=(2r)^{a+1}\). There exists \(h\) coprime to \(2r\) such that \(su\mid (2r)^a h\). Indeed, starting from \(v=su\), remove \(\gcd(2r,v)\) while the gcd exceeds one. Each removal at least halves the integer, and the factor removed divides \(2r\). The remaining \(h\) has the required property. Thus \(m_0\mid Mh\). If an element is trivial modulo \(M\), its \(h\)-th power is trivial modulo \(Mh\) by the class-two power formula and the oddness of \(h\). Its character has order dividing both \(r\) and \(h\) and is therefore one. This proves that \(M\) works simultaneously for every table with the given parameters. The construction of \(h\) is only used in the proof. If \(r\le 2^k\), then \(M\le2^{(1+k)(1+a)}\).
+
+\textbf{Solving one congruence.} Take either modulus \(m=m_0\) or \(M\). Suppose we have generators \(v_j\) in an abelian group and a row \(f\) taking values in \(\mathbb Z/m\). Write \(a_j\) for the representatives of \(f(v_j)\) in \([0,m)\), let \(d=\gcd(m,a_1,\ldots,a_l)>0\), and use successive Bézout updates to obtain \(y\) in the generated group with \(f(y)=d\bmod m\). The list
+\formula{v_j-(a_j/d)y\quad(1\le j\le l),\qquad (m/d)y}{}
+ generates the intersection with \(\ker f\). Indeed all these generators lie in it. Modulo the new subgroup every old combination equals a multiple \(by\) and, for a solution, \(m\mid bd\) forces \(m/d\mid b\). The last generator is essential. For example \(f(x)=2x\bmod 4\) on a cyclic group of order four with generator one would otherwise lose the solution two.
+
+\textbf{Two compressed kernels.} We specify the exact version used by our binary program. From now on \(m=M\). A letter name might be exponentially large in the number of bits used to write it. Index all equalities by \emph{positions in the table}. For each player \(i\) and clause \(j\) put
+\formula{p_{ij}(e)=[q_i(e)=q_i(j)].}{}
+ Apply the one-row routine to the \(4n\) rows \(p_{ij}\), starting from the \(n\) unit vectors of \((\mathbb Z/M)^n\). These equations omit only zero rows and repeat some nonzero rows of the incidence system. We keep all \(5n\) resulting generators, including zeros.
+
+For each generator \(v\) take the column \((B(v),\tau(v))\). For \(q_i(j)<q_i(k')\) use
+\formula{B_{ijk'}(v)=\sum_{e<f}v_ev_f\,p_{ij}(e)p_{ik'}(f),\qquad
+ \tau(v)=\sum_e [t_e]_r v_e\pmod M,}{}
+ where \([t_e]_r\) denotes the least nonnegative representative. Set the other area entries to zero. The phase formula is independent of the pair. Append \(n^2\) columns for ordered pairs \((e,f)\) with phase zero and, under the same strict inequality, area
+\formula{p_{ij}(e)p_{ik'}(f)-p_{ij}(f)p_{ik'}(e).}{}
+ Opposite signs and zero columns here are harmless. Starting with the standard basis on \(5n+n^2\) coefficients, impose all \(4n^2\) area equations. Accept exactly when the phase row, evaluated on each of the \(5n+5n^2\) resulting generators and reduced modulo \(r\), gives zero.
+
+To justify the second step, consider words whose marginal counts vanish modulo \(M\). For such words the concatenation cross term in the group law is zero. Area and charge therefore add. Sorted products of the input letters raised to the representative counts have the areas displayed above. Each \emph{single} input generator has vanishing self-cocycle, hence has \(M\)-th power one in the reduced group. This argument makes no assertion about the \(M\)-th power of a product. For any admissible word subtract a combination of sorted lifts matching its counts modulo \(M\). Adjust the remaining integer counts by single-generator \(M\)-th powers, which preserve the reduced coordinates and the charge modulo \(M\). A word of zero integer counts collects into commutators. Conversely each listed column is realized by a word, and all their products have vanishing marginals. Thus these columns generate exactly the relevant pairs. We never need \(v\mapsto B(v)\) to be linear. Reduction of the accumulated phase to \(\mathbb Z/r\) is well defined since \(r\mid M\). This proves the equivalence with the uniform-modulus criterion, including rank-deficient systems and repeated labels.
+
+\Needspace{5\baselineskip}\subsubsection{Input and cost of the decision program}
+
+\textbf{Input.} Let \(\beta(x)\) be the binary length of a natural number, with \(\beta(0)=0\). Read \(1^k0\), a \(k\)-bit integer \(r\), and a positive number \(n\) of records of five \(k\)-bit unsigned fields each, most significant bit first. Each record contains the four labels followed by a target in \([0,r)\). Require \(k,r>0\) and exact exhaustion of the string. The implementation also handles \(r=1\). The string describes the support with labelled clauses. The probability law is universally quantified in the correctness assertion and is never read. Padding is allowed. For the canonical choice \(k=\max(\beta(r),\max_{i,e}\beta(q_i(e)))\), put
+\formula{L=n+\beta(r)+\sum_{i,e}\beta(q_i(e))+\sum_e\beta([t_e]_r).}{}
+ The bit length \(\ell=k+1+(5n+1)k\) obeys \(L\le2\ell\) and \(\ell\le8(L+1)^2\). Indeed each field has at most \(k\) significant bits and \(n,k\le L\). Thus the unary header specifies a field \emph{width}, with no unary expansion of \(r\) or of any label. Neither ambient alphabet sizes nor a list of unused labels is needed.
+
+\textbf{Bit bound.} There is one program, independent of all table parameters, whose charged cost on every string of length \(\ell\) is at most
+\formula{129\cdot 11\,000\,000^3\cdot 9^{42}(\ell+2)^{84}.}{}
+ It rejects malformed strings. On a table its answer agrees with both reference procedures and is affirmative exactly in the equivalent cases of \hyperref[sec:1]{Section~1}. The bound is proved in Lean for an explicit bit-cost RAM. The charge includes control, memory access, allocation and the Boolean gates used for arithmetic. \hyperref[sec:C.2]{Appendix~C.2} gives the full accounting. Polynomial time on a Turing machine follows by standard simulation (\hyperref[sec:C.3]{Appendix~C.3}), which we do not formalize. The exponent is a conservative consequence of syntax and memory accounting.
+
+\Needspace{6\baselineskip}\subsection{6. Communication complexity}\label{sec:6}
+
+\href{https://arxiv.org/abs/2610.30455}{Braverman and Minzer}, Lemmas 2.3 and 3.5, relate ordered contradictions to commuting embeddings and prove exponential correlation decay in the presence of a contradiction. Their embeddings allow infinite dimension. The finite realization gives the converse bias bound for each fixed perfect binary game. The \href{https://hexagonmath.org/pdf/2612.05697v1\#page=13}{preprint contributed by Belhia} shows why the bound must depend on the game (Theorem 1). Its Proposition 11 also establishes \(\mathcal O=K\), with \(K\) the margin kernel of \hyperref[sec:2]{Section~2}, for binary linear supports projecting onto every pair of question alphabets.
+
+When the target passes the test, each player sends the ordered product of their \(N\) local elements of \(G_i\). The tuple lies in \(H\). Its character, times \(\zeta^{N t_o}\), specifies the sum uniquely. The total cost is at most \(\sum_i\lceil\log_2 |G_i|\rceil\) bits plus an optional \(\lceil\log_2 r\rceil\) for announcing the answer. In particular no clock is transmitted. This is a simultaneous deterministic protocol valid at all lengths.
+
+For the converse we give the gluing argument in detail, following Braverman and Minzer. Suppose the test fails. Theorem 2 gives a fixed word of clause labels with signs \(\epsilon_j=\pm1\) which reduces to the empty word in every player and has nonzero charge \(\sum_j\epsilon_j t_{e_j}\). Its signs sum to zero. Call such a word a contradiction. For a rectangle \(F\) of local tests, restricted to the promise, write
+\formula{c_N(F)=\mathbb E\left[\mathbf1_F(X)\zeta^{\sum_{j=1}^N t(X_j)}\right]}{}
+ under independent full-support clause draws. We prove that there are constants \(a\ge0\) and \(0<\rho<1\) depending on the table and a positive common lower bound for the probabilities, such that
+\formula{|c_N(F)|^{2^a}\le \rho^N \quad\text{for all }N,F . }{\tag{5}}
+ This argument allows a changing finite collection of players. When probability-zero clauses occur after gluing we use only positive-mass letters of the contradiction.
+
+\Needspace{6\baselineskip}\subsubsection{One analytic step}
+
+For a nonempty collection of players let \(K(e)\) be their question tuple. Condition on the sequence of keys. The tests of these players are constant on the fibres and have modulus at most one. Cauchy--Schwarz bounds the squared correlation by the expectation of the squared modulus of the conditional average of the remaining tests times the phase. Expand this square using independent conditional copies. For each position with law \(p\), the new pair law and target are
+\formula{p'(e,f)=\mathbf1_{K(e)=K(f)}
+ \frac{p(e)p(f)}{\Pr[K=K(e)]},\qquad t'(e,f)=t(e)-t(f)}{}
+ with mass zero on null fibres. Independence between positions survives because each key uses only its own position. Each other player gives two players, one for each copy. In the complex version the right-hand test is conjugated. For indicators we get another rectangle and \(|c_N(F)|^2\le |c'_N(F')|\). There is no assumption of unconditional independence of the two copies.
+
+\Needspace{6\baselineskip}\subsubsection{Why the iteration stops}
+
+Read the signed contradiction from right to left. Each player maintains a stack of clause positions. Pop when the next projected letter is inverse to the top, and otherwise push. The stack is empty at the end by free reduction. Record push as one and pop as zero in the order of the scan, with an initial one. Compare these fixed-length binary records as natural numbers. The maximum is the descent parameter.
+
+Take all players with maximal record as the key. Their push and pop decisions and hence their pairs of positions agree. Keep the left word unchanged. On the right keep the clause on each push and copy this clause to its matching pop, retaining the original signs everywhere. Every position now has equal keys on its two sides. The copied right word cancels even in the free group on whole clauses by noncrossing matching. Thus the new contradiction has unchanged charge, balanced signs and positive-mass pairs. Both copies reduce in every surviving player.
+
+For a surviving player the left record is strictly smaller. Compare its right record with the old maximum. While the records agree, the copied stack has the same clauses as the key stack because pushes were kept. Each prescribed pop must then be a pop. A first difference can only be an earlier pop at a prescribed push, which decreases the record. A tie throughout would force the old record of this player to be at least the maximum. Indeed, while the original player agrees with the key, its original stack is identical too. It cannot pop at a key push since its right copy pushes the unchanged clause there. Its first divergence could only be a push at a key pop. This would give a larger record, and complete agreement would make it a key player. Both are excluded. Hence both copies have strictly smaller rank. This proves termination even though the number of players may increase.
+
+After \(a\) steps no players remain. The terminal phases cannot all agree on the contradiction, since its signs sum to zero and its charge is nonzero. If the starting probabilities are at least \(\eta>0\), all required atoms now have mass at least \(\eta^{2^a}\) since each denominator was at most one. Two distinct terminal phases therefore bound the modulus of their average uniformly below one, by
+\formula{1-|\mathbb E Z|^2=\tfrac12\sum_{x,y}p_xp_y|Z_x-Z_y|^2
+ \quad (|Z|=1).}{}
+ The terminal expectations multiply over positions. Enlarging the common bound slightly if necessary gives (5) with \(\rho>0\). There is no claim of a game-independent rate.
+
+\Needspace{6\baselineskip}\subsubsection{From rectangles to protocols}
+
+An interactive deterministic binary protocol of cost \(b\) has at most \(2^b\) leaves. At each transcript the speaker is fixed, and the next bit tests only that speaker's local input. Thus a leaf cuts out a rectangle intersected with the promise. If its output can still depend on one player's input, split that leaf according to the final residue. There are at most \(r2^b\) monochromatic pieces. Their probabilities sum to one, and on each the modulus of the correlation equals the probability. This forces
+\formula{b\ge 2^{-a}N\log_2(1/\rho)-\log_2 r.}{}
+ This contradicts bounded cost and finishes Theorem 1.
+
+For binary targets, any deterministic local replies partition the promise by the sixteen possible reply tuples. Applying (5) on each part gives classical absolute bias at most \(16\rho^{N/2^a}\). Shared randomness cannot increase this upper bound. In the positive case the simultaneous protocol supplies a monochromatic rectangle of mass at least \(1/B\) where \(B\) is a fixed bound on the number of transcripts. Each local indicator is the average of the constant one and a sign function. Thus one of the resulting products of local signs has correlation of modulus at least \(1/B\). Changing one sign makes it positive. This proves the claimed bias dichotomy. A bound for the primitive phase at a composite modulus should not be read as equidistribution of all residues.
+
+\Needspace{6\baselineskip}\subsection{7. Formal verification and AI disclosure}\label{sec:7}
+
+\texttt{Xor4.four\_player} links the supremum for commuting projective measurements on complete complex spaces to finite tensor attainment, the integral lattice condition and the public-length protocol. \texttt{Xor4.decision} checks a Boolean procedure on indexed tables against these four statements. The formal proof of lifting uses a subgroup version of the colouring argument, and treats disconnected joins by induction. The theorem \texttt{Xor4.certificate} combines the two Boolean procedures, the two suprema, finite attainment, the lattice test, the protocol condition and the general resource bounds in a single statement on indexed tables. The sharper binary bounds are checked in \texttt{Xor4.short\_resources\_iff} (\hyperref[sec:B]{Appendix~B}).
+
+The main entry point is \texttt{Bits.four\_player\_bit\_decision}. It couples the canonical wire representation to both reference Booleans, the two values, attainment, the lattice, the protocol, the size-bounded witnesses and the bit bound in \hyperref[sec:5]{Section~5} and \hyperref[sec:C.2]{Appendix~C.2}. For every bit string, \texttt{Bits.BinaryIO.language} proves the accept/reject specification and the same polynomial in its actual length. The lemma \texttt{Bits.Encoding.witness\_bounds} separately bounds the local dimension exponent by \(3(L+1)^4\) and the communication budget by \(8(L+1)^4\). Witness existence is distinct from producing a full list of matrix entries. General positive operator-valued measurements, the cost of the Hermite route and the simulation of the charged machine by any specific low-level implementation are outside the formal claim.
+
+For binary targets, \texttt{Bridge.lean} proves the cancellation equivalence using positive lists and arbitrary adjacent deletions in each projection. The theorem \texttt{Bits.binary\_no\_refutation} connects the actual Boolean output to absence of such an odd refutation. The same bridge file gives the full intersection identity of \hyperref[sec:A]{Appendix~A} (\texttt{Xor4.lemma\_two\_eq}). The repository identifies the precise declarations and gives instructions for checking their dependencies. The explicit comparison with Tang et al. in \hyperref[sec:3]{Section~3}, the illustrative examples and the tape simulation are paper arguments outside the formal decision theorem.
+
+\Needspace{6\baselineskip}\subsubsection{Contribution and use of AI}
+
+Fouad Belhia reports using OpenAI Codex (GPT-6.3 Astra) as the primary tool for this work. A data engineer exploring the use of AI in mathematical research, he directed the investigation. He selected the four-player question for detailed study, requested attempts at refutation and formal verification, and directed preparation for release. His understanding of the mathematical arguments is limited. He has not independently verified the proofs and does not claim to have devised the construction.
+
+Codex developed the mathematical approach and proofs, searched for counterexamples and prior work, drafted and revised the text, and wrote the Lean development, algorithms and tests using the libraries credited in the repository. Fouad Belhia also used Anthropic's Claude to help check the arguments. Neither AI review nor machine verification constitutes independent human peer review.
+
+\clearpage
+\Needspace{10\baselineskip}\subsection{References}
+\begingroup\small
+\newcommand{\entry}[2]{\par\hangindent=1.35em\hangafter=1\textbf{#1} #2\par}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\entry{Belhia, F. (contributor).}{Perfect four-player XOR games with exponentially small classical bias. \href{https://hexagonmath.org/2612.05697v1}{Hexagon 2612.05697v1}.}
+\entry{Bene Watts, A.}{Identifying perfect nonlocal games. PhD thesis, MIT, 2021, Chapter 6, p.~229.}
+\entry{Bene Watts, A., Harrow, A.~W., Kanwar, G. and Natarajan, A.}{Algorithms, bounds, and strategies for entangled XOR games. ITCS 2019. Full version \arx{1801.00821}.}
+\entry{Bene Watts, A. and Helton, J.~W.}{3XOR games with perfect commuting operator strategies have perfect tensor product strategies and are decidable in polynomial time. \arx{2010.16290v2}, especially pp.~14 and~57.}
+\entry{Bene Watts, A., Helton, J.~W. and Klep, I.}{Noncommutative Nullstellens\"atze and perfect games. \arx{2111.14928}.}
+\entry{Braverman, M. and Minzer, D.}{Parallel repetition for \(k\)-player XOR games. \arx{2610.30455}.}
+\entry{Bridson, M.~R., Howie, J., Miller III, C.~F. and Short, H.}{On the finite presentation of subdirect products and the nature of residually free groups. \arx{1205.6175}.}
+\entry{Brown, R., Johnson, D.~L. and Robertson, E.~F.}{Some computations of non-abelian tensor products of groups. Journal of Algebra 111 (1987), 177--202.}
+\entry{Donadze, G., Inassaridze, N. and Porter, T.}{\(N\)-fold \v Cech derived functors and generalised Hopf type formulas. \arx{math/0303050}.}
+\entry{He, Z.}{Three-question robustness and the minimum Klein obstruction in four-player XOR games. \href{https://doi.org/10.5281/zenodo.24799281}{Zenodo 24799281} (2026).}
+\entry{He, Z.}{Exact group criteria for state-dependent parity beyond two contexts. \href{https://doi.org/10.5281/zenodo.24766568}{Zenodo 24766568} (2026).}
+\entry{Hughes, J.~A. and Helton, J.~W.}{The satisfiability threshold for \(K\)-XOR games. \arx{2505.01628}.}
+\entry{Kannan, R. and Bachem, A.}{Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix. SIAM Journal on Computing 8 (1979), 499--507.}
+\entry{Mayr, P. and Ru\v{s}kuc, N.}{Generating subdirect products. \arx{1802.09325}.}
+\entry{Tang, Z., Zhu, C., Bai, G., Wang, X. and Chen, R.}{A sharp local-question threshold for GHZ-equatorial completeness in four-player XOR games. \arx{2608.11139}.}
+\endgroup
+
+\clearpage
+\Needspace{6\baselineskip}\subsection{Appendix A. The intersection lemma without pairwise generation}\label{sec:A}
+
+We record a useful check on the lifting step. Let \(A,B,C\) now be kernels of identifications of the same finite pointed free basis in \(F\), and suppose only \(ABC=F\). Put
+\formula{I=[A,B]\cap[B,C]\cap[C,A].}{}
+ Then \(I\cap\gamma_3 F=J\) with \(J\) as in the colouring lemma. This form is useful when one works with the original projections before connecting all triples.
+
+If \(AB\ne F\), choose letters \(e,f\) in different components of the join of \(A,B\) that agree modulo \(C\), and take the component \(L\) of \(e\) away from the basepoint. Such a crossing exists by connectedness of the full join. Contract \(e\) to \(f\), using the quotient and section of \hyperref[sec:2]{Section~2}. Write \(\sigma=sq\) for the composite. It preserves all three subgroups, and is the identity modulo \(C\). It acts as the identity on \(A/[A,C]\) and \(B/[B,C]\). Indeed, a generating difference \(xy^{-1}\) for \(A\) has both ends in \(L\) or neither. It is conjugated by \(fe^{-1}\in C\) or left fixed. The same holds modulo \([A,C]\) for all conjugates, since the conjugator is unchanged modulo \(C\). The argument for \(B\) is identical.
+
+In \(F/J\), the subgroups \([A,C]\) and \([B,C]\) centralize \(B\) and \(A\) respectively. Thus \(\sigma\) fixes \([A,B]\) modulo \(J\). The quotient and section take each of \(I,J\) into its counterpart. An element of \(I\cap\gamma_3F\) maps into the smaller \(J\) by induction and hence belongs to \(J\) by the preceding congruence. We may rotate the three subgroups when choosing the contraction. When every pair generates, the colouring lemma applies since \(I\subseteq A\cap B\cap C\). The opposite inclusion \(J\subseteq I\cap\gamma_3 F\) follows by normality and nesting. This proves the intersection statement integrally.
+
+\Needspace{6\baselineskip}\subsection{Appendix B. A smaller binary register}\label{sec:B}
+
+There is a refinement using the derived subgroup. Put \(s=\Delta_A\), \(u=\Delta_C\) for the pointed table of \hyperref[sec:4]{Section~4}. Any \(T>0\) with \(r\mid T\), \(u\mid Ts\) and \(u\mid T^2\) gives a sufficient modulus \(Ts\). Indeed for \(x=(Ts\,a,Ts\,c)\) the correction using \(\delta_T(y)\) from \hyperref[sec:4]{Section~4} leaves central coordinate \(Ts\,c-T^2 b=uf\). Since \(uf\in J\), we have \(f\in\operatorname{sat}J=\operatorname{sat}C_*\) and hence \(uf\in C_*\). This correction belongs to the commutator subgroup and is killed by the character. In particular \(T=\operatorname{lcm}(r,u)\) works.
+
+When \(u\) is odd, \(J=C_*\) since \(2b,ub\in C_*\) for \(b\in J\). In this case matching just the first coordinate of \(x\) with \(y^r\) suffices for modulus \(rs\). In the binary case take \(us\) for even \(u\) and \(2s\) for odd \(u\). For \(n\ge3\), both are at most \(2^{c_n}\) by \(su\le2^{c_n}\) and \(2s\le2^n\le2^{c_n}\). For \(n=2\) a single column remains and every nonzero entry is one, so \(s=u=1\). For \(n=1\) the groups are trivial. Removing the odd part as in \hyperref[sec:4]{Section~4}, one can always use modulus \(2^{\max(1,c_n)}\). Counting the clock as well, this gives at most \textbf{\(1+c_n^2\) qubits per player} and \textbf{\(4c_n^2\) classical bits in total} for the simultaneous protocol.
+
+These are sufficient resource bounds. They make no assertion about optimal dimensions or the number of auxiliary gates needed to prepare the state.
+
+\Needspace{6\baselineskip}\subsection{Appendix C. Complexity of the decision procedures}\label{sec:C}
+
+\Needspace{5\baselineskip}\subsubsection{C.1. Integer kernels and reference procedures}\label{sec:C.1}
+
+We return to the two kernels of \hyperref[sec:3]{Section~3}.
+
+For clarity, the following algorithm specifies a polynomial choice of integer linear algebra. For a matrix with \(s\) columns and rank \(h\), select \(h\) independent rows over \(\mathbb Q\) and complete them to a square nonsingular matrix \(T\) by rows of the identity. Use exact elimination, or fraction-free elimination whose intermediate minors have polynomial bit length. Apply the polynomial Hermite algorithm with unimodular multiplier of \href{https://doi.org/10.1137/0208040}{Kannan and Bachem, SIAM J. Comput. 8 (1979), 499--507}, with conventions chosen so that \(TV\) is lower triangular. Transposition and reversing index orders convert the conventions. The first \(h\) rows of \(TV\) annihilate \(z\) if and only if its first \(h\) coordinates vanish. The last \(s-h\) columns of \(V\) are thus an integral basis for the original kernel. This argument only invokes the nonsingular square case. For zero rank use the identity basis and for zero nullity use the empty list.
+
+There are at most \(4n\) active letter rows, \(4\binom n2\) second-coordinate rows and \(\binom n2\) commutator columns. All entries of \(A,C\) are \(0,\pm1\). The first multiplier has polynomial bit size. The entries of \(D\) are sums of at most \(n^2\) products of two such entries, so the second input and its multiplier have polynomial bit size as well. Computing the remaining dot products and residues costs polynomial time in the table size and \(\log r\). In particular no step enumerates the \(r\) outputs or constructs the full finite game representation.
+
+The first reference procedure in the Lean development uses repeated exact projections. For a current generating list and an integer functional \(f\), Bézout gives \(v\) in its span with \(f(v)\) the nonnegative gcd of all its values. If the gcd is zero retain the list. Otherwise replace each \(x\) by \(x-(f(x)/f(v))v\). This endomorphism of the span fixes the desired kernel and maps the span onto it. Iterating over rows proves correctness. This correctness argument leaves coefficient growth open. The second reference procedure uses a uniform modulus but still carries integer data. \hyperref[sec:5]{Section~5} supplies an implementation with bounded residues throughout and proves both answer equalities. These equalities transfer correctness only.
+
+\Needspace{5\baselineskip}\subsubsection{C.2. A decision program with a binary cost bound}\label{sec:C.2}
+
+We use the finite-ring algorithm, encoding and notation of \hyperref[sec:5]{Section~5}. We prove the stated bound on the charged cost, including the cost of rejecting malformed strings.
+
+\textbf{Widths and termination.} Use \(w=8(\ell+2)^2\) data bits and \(b=(1+k)(a+1)+1\) on valid input. We have
+\formula{M<2^b,\qquad 2b+2\le w,\qquad 5n+5n^2\le w.}{}
+ For the middle inequality use \((1+k)(n+1)\le\ell\) and \(a+1\le(n+1)^2\). Compute \(a+1\) by multiplying consecutive integers, dividing by two and adding one. Starting at one, multiply by \(2r\) exactly \(a+1\) times. No factorization or iteration up to the value of the modulus occurs.
+
+For a single row maintain a pivot \((d,y)\) starting at \((M,0)\). For each generator \(x\) take \(u=[f(x)]_M\) and perform \(2b+2\) updates
+\formula{(d,u,y,x)\ \longmapsto\ (u,d\bmod u,x,y-\lfloor d/u\rfloor x)}{}
+ when \(u>0\), leaving the state fixed otherwise. The vector entries are residues. The two integers stay between \(0\) and \(M\) and match the images of their vectors modulo \(M\). After two steps a positive second entry has at least halved. Indeed if the first remainder exceeds half that entry, the next is the difference, which is smaller than half. The final pivot is positive and realizes the gcd. This implements the one-row proof in \hyperref[sec:5]{Section~5} with no stored integral Bézout matrix. The quotient can equal \(M\), which explains why room for \(M\) itself matters. Reduce after each scalar operation. A product is at most \(M^2\), and a subtraction of residues can use \(x+M-y\) before reduction. All these temporaries fit. These bounds and the exact list sizes justify every loop limit and retained low word on the valid path. A separate parsing theorem establishes the answer on every invalid path.
+
+\textbf{Machine.} The fixed syntax has variables, bits, pairs and projections, scalar opcodes, array access and construction, bounded iteration, composition, sharing and branching. Numerical operands and results are truncated to \(w\) bits. Loop and array traversal limits are clipped at \(w\). Flattening can inspect \(w\) rows of \(w\) references each. There is no operation for an arbitrary function on an array. A certificate for a subprogram consists of one syntax tree and an equality with its specification for every input in the given family. Composing such certificates builds the parser, the two systems of \hyperref[sec:5]{Section~5}, both solvers and the final test.
+
+Data are stored in an append-only heap. Numbers occupy two words, pairs three, arrays two plus one pointer per entry. Allocation only points backwards. Sharing therefore does not involve recursively copying a value. The interpreter returns a root, a memory and a trace. A visit costs \(128(w+1)^2\) units for control, address and array work. Each recorded loop overhead costs between one and 32 units. Writes cost their size in words. A scalar operation is charged the actual number of Boolean gates of its circuit, in addition to the visit and the allocation. The trace theorem recovers the memory from its writes and the work count from the events. The logical interpretation of a pointer used in the proof never enters the stored data.
+
+All twelve opcodes have generated, correctly wired, bounded fan-in Boolean circuits. Ripple carries and borrows implement sums, comparisons and differences. Shifted partial products implement multiplication. Long division extends a partial remainder by a bit and conditionally subtracts the divisor, keeping a carry bit. At divisor zero the specified quotient is zero and the remainder is the dividend. Each circuit uses at most \(5(w+1)^2\) gates and supplies \(2w+2\) output bits before truncation. For setup put \(S=20(w+1)^2+5w+8\). Each circuit generator makes at most \(20(w+1)^2\) assembly visits, each charged a sweep of \(S\) units. The library cost \(G\) is at most \((12S)^2\). The gate references and output positions also admit a finite binary encoding preserving evaluation and gate count.
+
+\textbf{Counting transactions.} Write \(T\) for the syntactic cap on the work after loading. At a node with child caps \(A_1,A_2,A_3\) take
+\formula{T=512(w+1)^2+A_1+A_2+w(A_3+32).}{}
+ Missing children have cap zero. Loop bodies occupy position three. Some non-loop instructions are also overcharged there. Induction on execution gives the cap, including allocations and dispatches. For example, the loop cases add at most \(w\) body costs with their overheads, and constructing an array of references takes at most \(w^2+2\) words for a flattening. A second induction bounds \(T\) by \(544N(w+1)^D\), where \(N\) counts nodes and \(D=\max(2,D_1,D_2,D_3+1)\) with zeros for absent children. The fixed syntax reduces to \(N=4880\), \(D=14\).
+
+The input takes \(I=3\ell+2\) heap words. For the accounting envelope use \(B=w+I+4T+2\). It bounds the word capacity needed for addresses and the number of words for the heap, program, library and stack. Each transaction is charged \(128B^2\) bit units, allowing even a full scan of \(B\) words of \(B\) bits. Set \(H=11\,000\,000(w+1)^{14}\). Both \(B\) and the transaction count \(2+N+G+U\) are bounded by \(H\), where \(U\le I+T\) is the measured interpreter work. This uses \(544\cdot4880=2\,654\,720\) and \(G\le160\,000(w+1)^4\). No array of size \(H\) has to be created.
+
+For a concrete heap image, use tagged words of \(16w\) bits each. For \(w\ge32\) we have \(H+2^w+4<2^{16w}\) and \(16w\le B\). Every block can be read back at its recorded address. The result is one bit obtained by testing the root tag and the adjacent payload. The interface additionally charges \(1+8\ell\) for copying, two padding bits, \(2+(\ell+2)(6+17(\ell+2))\) for generating the unary width by nested scans and \(2(16w+1)^2\) for reading the result. Their sum is bounded by \(1024(w+1)^3\). Thus the total charge is at most \(129H^3\). Substitution of \(w+1\le9(\ell+2)^2\) proves the stated bound.
+
+\textbf{A serial wire reader.} The auxiliary theorem \texttt{Bits.Probes.serial\_scalar} tests a more demanding interpretation of a gate input. Even if there is no direct lookup of a wire, one may evaluate a reference by repeated sweeps. Write its address low bit first using \(j=2w+4\) bits. To read address \(2i+b\), copy the cells of parity \(b\) to a scratch tape, then read address \(i\) there. A tape of \(s\) bits gives at most \((s+1)/2\) bits. Charge \(6(s+1)\) for the sweep and return, including the end marker and scratch movements. With no remaining address bit, read the first bit. Induction gives at most \(16(s+j+1)\) units since
+\formula{6(s+1)+16((s+1)/2+j+1)\le16(s+j+2).}{}
+ Two header bits distinguish a literal from an address. Wiring ensures that every address fits. On \(g\) gates with \(3w\) input bits we have \(3w+g+j+2\le B\). The serial reader and Boolean evaluator therefore cost at most \(3w+64Bg+32Bw\) including the \(w\) output lookups. This fits \(128B^2(2+g)\), the scalar call's allowance. The generated library is shared and the usual instruction dispatch is charged separately. This proves an implementation bound for each call and its exact equality with the word written by the interpreter.
+
+\Needspace{5\baselineskip}\subsubsection{C.3. Uniform simulation on tapes}\label{sec:C.3}
+
+The bound is proved in Lean for an explicit bit-cost RAM. Polynomial time on a Turing machine follows by standard simulation, which we do not formalize. We give the details to make clear why neither random access nor circuit generation conceals advice.
+
+Fix the syntax tree once. On a multitape machine, count the input bits, compute \(w\) and initialize the heap in input order. These operations take polynomial time in \(\ell+2\). Maintain the heap as a sequence of tagged words, using at most \(H\) words of at most \(H\) bits each. An indexed read takes a scan with a binary counter. An append takes a scan and a copy. Both are polynomial in \(H\), even with a separate scan for each bit. A control frame stores a syntax position, references to its environment and intermediate results, loop counters and any list of references being assembled. Iterations reuse the body frame. Nesting is bounded by the fixed tree. A flat array operation visits at most \(w^2\) entries, and all other array and control operations require only polynomially many scans and counter updates per visit. A nonmatching tag is handled by the prescribed default. The simulator follows pointers, without expanding the mathematical values represented by shared subgraphs.
+
+The scalar library is uniform. Given \(w\), enumerate the bit positions of each carry or borrow chain, the rows of shifted products and the successive remainder updates of long division. Each of the latter two loops has at most \(w\) stages with \(O(w+1)\) bit operations per stage. Record each gate as it is generated, with references to earlier outputs or inputs. Even finding each reference by scanning the entire list costs only polynomial time in \(w+1\). There are twelve fixed templates. Evaluate the resulting lists in order by scans, retaining the low word. Equivalently, the same truncated operations can be computed directly by school arithmetic with the specified zero-divisor rule.
+
+Induction over the executed instructions now preserves the heap and returned references, since each step copies the same data and takes the same branch. The accounting trace may be streamed. Each dispatch costs at least one unit, so there are at most \(H\) dispatches, including on rejected inputs. Reading the final bit requires another polynomial scan. This gives a uniform polynomial time bound. A single tape suffices by interleaving the fixed number of tapes with marked heads and sweeping the used prefix for each simulated transition. The exponent \(84\) in \hyperref[sec:5]{Section~5} concerns the RAM charge alone. No runtime guarantee for the Lean evaluator, the Python examples or writing out the strategy matrices is implied.
+
+\end{document}

@@ -1,0 +1,96 @@
+{
+  "H_columns": [
+    [
+      1
+    ]
+  ],
+  "K_columns": [
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+    ]
+  ],
+  "K_left_inverse": [
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "base": null,
+  "claim": {
+    "K_over_O_size": 1,
+    "K_rank": 1,
+    "O_basis": [
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "obstruction": [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "perfect": false,
+    "scalar_phase_factorization": false
+  },
+  "correction_columns": [
+    [
+      1,
+      2,
+      1,
+      -1,
+      -1,
+      -1,
+      0,
+      2,
+      1,
+      -1,
+      -1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "denominator": 2,
+  "format": "four-reader-lattices-v1",
+  "scalar_lift": null,
+  "weights": []
+}

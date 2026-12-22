@@ -1,0 +1,13 @@
+/.lake/
+/.venv/
+/runs/
+__pycache__/
+*.pyc
+.DS_Store
+*.olean
+*.ilean
+*.aux
+*.out
+*.synctex.gz
+/article/*.log
+/code/klein-proof.json

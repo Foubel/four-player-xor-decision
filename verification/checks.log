@@ -1,0 +1,238 @@
+structure Bits.Wire.Game : Type
+number of parameters: 0
+fields:
+  Bits.Wire.Game.n : ℕ
+  Bits.Wire.Game.d : Fin 4 → ℕ
+  Bits.Wire.Game.r : ℕ
+  Bits.Wire.Game.k : ℕ
+  Bits.Wire.Game.q : Bits.Reduction.Table self.d self.n
+  Bits.Wire.Game.t : Fin self.n → ZMod self.r
+  Bits.Wire.Game.hn : 0 < self.n
+  Bits.Wire.Game.hr : 0 < self.r
+  Bits.Wire.Game.hrk : self.r < 2 ^ self.k
+  Bits.Wire.Game.hq : ∀ (i : Fin 4) (e : Fin self.n), ↑(self.q i e) < 2 ^ self.k
+constructor:
+  Bits.Wire.Game.mk (n : ℕ) (d : Fin 4 → ℕ) (r k : ℕ) (q : Bits.Reduction.Table d n) (t : Fin n → ZMod r) (hn : 0 < n)
+    (hr : 0 < r) (hrk : r < 2 ^ k) (hq : ∀ (i : Fin 4) (e : Fin n), ↑(q i e) < 2 ^ k) : Bits.Wire.Game
+def Bits.Wire.Game.wire : Bits.Wire.Game → List Bool :=
+fun s => Bits.Wire.frame s.k s.fields
+def Bits.Wire.Game.field : Bits.Wire.Game → ℕ → ℕ :=
+fun s u =>
+  if u = 0 then s.r
+  else
+    if h : (u - 1) / 5 < s.n then
+      if j : (u - 1) % 5 < 4 then ↑(s.q ⟨(u - 1) % 5, j⟩ ⟨(u - 1) / 5, h⟩) else (s.t ⟨(u - 1) / 5, h⟩).val
+    else 0
+def Bits.Encoding.game : {n r : ℕ} →
+  {d : Fin 4 → ℕ} → [NeZero n] → [NeZero r] → Bits.Reduction.Table d n → (Fin n → ZMod r) → Bits.Wire.Game :=
+fun {n r} {d} [NeZero n] [NeZero r] q t =>
+  { n := n, d := d, r := r, k := Bits.Encoding.k r q, q := q, t := t, hn := ⋯, hr := ⋯, hrk := ⋯, hq := ⋯ }
+def Bits.Encoding.L : {n r : ℕ} → {d : Fin 4 → ℕ} → Bits.Reduction.Table d n → (Fin n → ZMod r) → ℕ :=
+fun {n r} {d} q t => n + r.size + ∑ i, ∑ e, (↑(q i e)).size + ∑ e, (t e).val.size
+def Bits.CheckInput.valid : Bits.CheckInput.Tape → Prop :=
+fun l =>
+  0 < Bits.CheckInput.k l ∧
+    0 < Bits.CheckInput.n l ∧
+      List.length l = Bits.CheckInput.size l ∧
+        ∀ (e : Fin (Bits.CheckInput.n l)), Bits.CheckInput.value l (5 * ↑e + 4 + 1) < Bits.CheckInput.value l 0
+def Bits.Wire.program : Bits.P :=
+Bits.CheckInput.program.choose Bits.P.zero (Bits.Wire.Setup.setup.code.comp Bits.Wire.Impl.core.code)
+def Bits.Wire.width : ℕ → ℕ :=
+fun s => 8 * (s + 2) ^ 2
+def Bits.BinaryIO.answer : List Bool → Bool :=
+fun l =>
+  have r := Bits.BinaryIO.execute l;
+  have w := Bits.BinaryIO.wordWidth l;
+  Bits.BinaryIO.readReply (Bits.Storage.peek (Bits.Storage.slot w) (Bits.Storage.image w r)) r.root
+def Bits.BinaryIO.bill : List Bool → ℕ :=
+fun l =>
+  Bits.BinaryIO.extra l +
+    (Bits.BinaryIO.execute l).bill Bits.Wire.program (Bits.BinaryIO.wordWidth l) (Bits.BinaryIO.initialized l)
+def Bits.BinaryIO.extra : List Bool → ℕ :=
+fun l =>
+  (Bits.BinaryIO.loadBits l).2 + 2 + (Bits.BinaryIO.ticks l).2 +
+    2 * (Bits.Storage.slot (Bits.BinaryIO.wordWidth l) + 1) ^ 2
+def Bits.runRAM : Bits.P → (w : ℕ) → 8 ≤ w → (x : Bits.D) → Bits.Small w x → Bits.Report :=
+fun p w hw x hx =>
+  have r := Bits.RAM.execute p w hw x hx;
+  { memory := r.heap.raw, root := r.out.addr, events := r.events }
+def Bits.Report.bill : Bits.Report → Bits.P → ℕ → Bits.D → ℕ :=
+fun r p w x =>
+  Bits.RAM.price (Bits.RAM.width p w x) *
+    (2 + Bits.RAM.nodes p + Bits.RAM.generation w + (List.map (Bits.RAM.Event.units w) r.events).sum)
+def Bits.RAM.Event.units : ℕ → Bits.RAM.Event → ℕ :=
+fun w x =>
+  match x with
+  | Bits.RAM.Event.visit => Bits.RAM.dispatch w
+  | Bits.RAM.Event.cycle m => m
+  | Bits.RAM.Event.gates op n => n
+  | Bits.RAM.Event.write c => c.size
+def Bits.RAM.price : ℕ → ℕ :=
+fun B => 128 * B ^ 2
+def Bits.RAM.generation : ℕ → ℕ :=
+fun w => (List.map (fun o => ((Bits.RAM.prepare w).entry o).2) Bits.RAM.opcodes).sum * Bits.RAM.slots w
+def Bits.RAM.width : Bits.P → ℕ → Bits.D → ℕ :=
+fun p w x => w + Bits.inputCells x + 4 * Bits.RAM.cap w p + 2
+def Bits.RAM.stepCap : ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun w a b c => 512 * (w + 1) ^ 2 + a + b + w * (c + 32)
+structure Bits.Storage.ImageOK (w B : ℕ) (r : Bits.Report) : Prop
+number of parameters: 3
+fields:
+  Bits.Storage.ImageOK.length : (Bits.Storage.image w r).length = r.memory.next * (16 * w)
+  Bits.Storage.ImageOK.space : (Bits.Storage.image w r).length ≤ B ^ 2
+  Bits.Storage.ImageOK.lookup : ∀ i < r.memory.next,
+      Bits.Storage.readAt (Bits.Storage.slot w) (Bits.Storage.image w r) i = r.memory.read i
+  Bits.Storage.ImageOK.answer : (Bits.Storage.readAt (Bits.Storage.slot w) (Bits.Storage.image w r) r.root).value =
+      r.num
+constructor:
+  Bits.Storage.ImageOK.mk {w B : ℕ} {r : Bits.Report}
+    (length : (Bits.Storage.image w r).length = r.memory.next * (16 * w))
+    (space : (Bits.Storage.image w r).length ≤ B ^ 2)
+    (lookup :
+      ∀ i < r.memory.next, Bits.Storage.readAt (Bits.Storage.slot w) (Bits.Storage.image w r) i = r.memory.read i)
+    (answer : (Bits.Storage.readAt (Bits.Storage.slot w) (Bits.Storage.image w r) r.root).value = r.num) :
+    Bits.Storage.ImageOK w B r
+def Bits.Reduction.run : {m n r : ℕ} →
+  {d : Fin 4 → ℕ} → Bits.Reduction.Solver m → Bits.Reduction.Table d n → (Fin n → ZMod r) → Bool :=
+fun {m n r} {d} K q t =>
+  have C := Bits.Reduction.columns (fun {n} => K) q t;
+  (Bits.Reduction.secondKernel (fun {n} => K) C).all fun x => decide (((Bits.Reduction.phaseRow C) x).val % r = 0)
+def Bits.Wire.Game.answer : Bits.Wire.Game → Bool :=
+fun s => Bits.Reduction.run (fun {n} => Bits.Wire.solver s.m s.b) s.q s.t
+def Xor4.commutingValue : {E : Type} →
+  {Q : Fin 4 → Type} → {r : ℕ} → [Fintype E] → ((i : Fin 4) → E → Q i) → (E → ZMod r) → (E → ℝ) → [NeZero r] → ℝ :=
+fun {E} {Q} {r} [Fintype E] q t p [NeZero r] => sSup (Xor4.outcomes q t p)
+def Xor4.tensorValue : {E : Type} →
+  [Fintype E] →
+    {Q : Xor4.Quantum.Player → Type} →
+      {r : ℕ} → [NeZero r] → ((i : Xor4.Quantum.Player) → E → Q i) → (E → ZMod r) → (E → ℝ) → ℝ :=
+fun {E} [Fintype E] {Q} {r} [NeZero r] q t p => sSup (Xor4.tensorOutcomes q t p)
+def Xor4.Quantum.TensorPerfect.{u_1, u_2} : {E : Type u_1} →
+  {Q : Xor4.Quantum.Player → Type u_2} →
+    {r : ℕ} → [NeZero r] → ((i : Xor4.Quantum.Player) → E → Q i) → (E → ZMod r) → Prop :=
+fun {E} {Q} {r} [NeZero r] q t =>
+  ∃ I x x_1 v P,
+    Xor4.Quantum.mass v = 1 ∧
+      (∀ (i : Xor4.Quantum.Player) (x_2 : Q i), Xor4.Quantum.IsPVM (P i x_2)) ∧
+        ∀ (e : E) (z : Xor4.Quantum.Player → ZMod r),
+          ∑ i, z i ≠ t e → (Xor4.Quantum.tensor fun i => P i (q i e) (z i)).mulVec v = 0
+def Xor4.LatticeTest : {E : Type} →
+  {Q : Fin 4 → Type} → {r : ℕ} → [Fintype E] → ((i : Fin 4) → E → Q i) → (E → ZMod r) → Prop :=
+fun {E} {Q} {r} [Fintype E] q t => ∀ u ∈ Xor4.latticeTwo q, ∑ e, u e • t e = 0
+def Xor4.Communication.Interactive : {E I : Type} →
+  {A : I → Type} → {r : ℕ} → ((i : I) → E → A i) → (E → ZMod r) → Prop :=
+fun {E I} {A} {r} q t => ∃ b, ∀ (n : ℕ), ∃ T, ∀ (x : Fin n → E), Xor4.Communication.Talk.run q x T = ∑ i, t (x i)
+Bits.four_player_bit_decision {n r : ℕ} [NeZero n] [NeZero r] {d : Fin 4 → ℕ} (q : (i : Fin 4) → Fin n → Fin (d i))
+  (t : Fin n → ZMod r) (p : Fin n → ℝ) (hp : ∀ (e : Fin n), 0 < p e) (ht : ∑ e, p e = 1) :
+  have l := (Bits.Encoding.game q t).wire;
+  Bits.BinaryIO.answer l = Xor4.Algorithm.runGame q t ∧
+    Bits.BinaryIO.answer l = Xor4.Modular.runModulus q t ∧
+      (Bits.BinaryIO.answer l = true ↔ Xor4.commutingValue q t p = 1) ∧
+        (Bits.BinaryIO.answer l = true ↔ Xor4.tensorValue q t p = 1) ∧
+          (Bits.BinaryIO.answer l = true ↔ Xor4.Quantum.TensorPerfect q t) ∧
+            (Bits.BinaryIO.answer l = true ↔ Xor4.LatticeTest q t) ∧
+              (Bits.BinaryIO.answer l = true ↔ Xor4.Communication.Interactive q t) ∧
+                (Bits.BinaryIO.answer l = true ↔ Xor4.TensorSmall q t (2 ^ (r.size + Xor4.payload (n - 1) r.size))) ∧
+                  (Bits.BinaryIO.answer l = true ↔ Xor4.TalkSmall q t (4 * Xor4.payload (n - 1) r.size)) ∧
+                    Bits.BinaryIO.bill l ≤ 129 * 11000000 ^ 3 * 9 ^ 42 * (l.length + 2) ^ 84 ∧
+                      Bits.BinaryIO.bill l ≤ 129 * 11000000 ^ 3 * 9 ^ 42 * (8 * (Bits.Encoding.L q t + 1) ^ 2 + 2) ^ 84
+Bits.BinaryIO.language (l : List Bool) :
+  (Bits.BinaryIO.answer l = true ↔ Bits.Wire.Language l) ∧
+    Bits.BinaryIO.bill l ≤ 129 * 11000000 ^ 3 * 9 ^ 42 * (l.length + 2) ^ 84
+Bits.BinaryIO.certificate (s : Bits.Wire.Game) (p : Fin s.n → ℝ) (hp : ∀ (e : Fin s.n), 0 < p e) (ht : ∑ e, p e = 1) :
+  Bits.BinaryIO.answer s.wire = Xor4.Algorithm.runGame s.q s.t ∧
+    Bits.BinaryIO.answer s.wire = Xor4.Modular.runModulus s.q s.t ∧
+      (Bits.BinaryIO.answer s.wire = true ↔ Xor4.commutingValue s.q s.t p = 1) ∧
+        (Bits.BinaryIO.answer s.wire = true ↔ Xor4.tensorValue s.q s.t p = 1) ∧
+          (Bits.BinaryIO.answer s.wire = true ↔ Xor4.Quantum.TensorPerfect s.q s.t) ∧
+            (Bits.BinaryIO.answer s.wire = true ↔ Xor4.LatticeTest s.q s.t) ∧
+              (Bits.BinaryIO.answer s.wire = true ↔ Xor4.Communication.Interactive s.q s.t) ∧
+                Bits.BinaryIO.bill s.wire ≤ 129 * 11000000 ^ 3 * 9 ^ 42 * (s.wire.length + 2) ^ 84
+'Bits.four_player_bit_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.BinaryIO.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.BinaryIO.language' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.BinaryIO.answer_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.BinaryIO.loadBits_spec' does not depend on any axioms
+'Bits.BinaryIO.ticks_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.BinaryIO.extra_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.BinaryIO.complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Encoding.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Encoding.k_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Encoding.size_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Encoding.L_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Encoding.witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Encoding.witness_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.run_on_wire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.run_invalid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.Game.size_formula' depends on axioms: [propext, Quot.sound]
+'Bits.Wire.Game.mb' depends on axioms: [propext, Quot.sound]
+'Bits.Wire.Game.hb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.Game.area' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.Game.decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.program_nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.program_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.transactions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.footprint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.physical_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Wire.physical_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Storage.layout_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Storage.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.CheckInput.program_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.CheckInput.valid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Reduction.columns_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Reduction.run_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Kernel.tick_halves' depends on axioms: [propext, Quot.sound]
+'Bits.Kernel.iterate_zero' depends on axioms: [propext, Quot.sound]
+'Bits.Kernel.pivot_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Kernel.step_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Kernel.rows_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Kernel.length_rows' depends on axioms: [propext, Quot.sound]
+'Bits.KernelCost.program_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.KernelCost.report_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.runRAM_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.runRAM_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.RAM.address_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.RAM.Trace.receipt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.RAM.execute_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.RAM.Library.wiring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.RAM.generation_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.RAM.cap_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.bit_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.compile_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.compile_wired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.FiniteWires.finite_machine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.FiniteWires.charged_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.FiniteWires.compact_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.Modular.budget_bits' depends on axioms: [propext]
+'Xor4.Modular.uniform_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.Modular.computed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Probes.thin_get' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Probes.seek_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Probes.probe_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Probes.serial_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.Probes.serial_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.BinaryBridge.alternating_exact_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.BinaryBridge.binary_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.BinaryBridge.refutation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.BinaryBridge.no_refutation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.BinaryBridge.lattice_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.BinaryBridge.decide_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.lemma_two_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Bits.binary_no_refutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.four_player' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.four_lattices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.integral_lifting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.finite_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.tensor_supremum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.short_resources_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.margin_sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.odd_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.linear_cost_of_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.binary_bias_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Xor4.binary_bias_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

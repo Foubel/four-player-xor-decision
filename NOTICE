@@ -1,0 +1,17 @@
+replay.py is modified from tools/replay.py in Foubel/four-player-xor-games (Apache License 2.0).
+Project contributed by Fouad Belhia with OpenAI Codex, 2026.
+https://github.com/Foubel/four-player-xor-games/tree/v1.0.0
+This derivative adds optional XZ retention and checksum verification of exported terms.
+This notice applies only to replay.py. See LICENSE.
+
+Deciding perfect four-player XOR games
+Contributed by Fouad Belhia (2026). See AI.md for provenance.
+Article files are separately offered under CC BY 4.0.
+Lean, Mathlib and Python packages are external dependencies.
+
+External software is used under its own terms.
+Lean 4 and its contributors, the Mathlib community and the packages pinned
+in lake-manifest.json provide the proof infrastructure. The reference
+programs use CPython, SymPy and mpmath. The independent replay procedure
+uses Lean's exporter and checker, Con-Ron and Nanoda. These tools, their
+libraries and their binaries are not bundled in the source distribution.

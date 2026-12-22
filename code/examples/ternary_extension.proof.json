@@ -1,0 +1,30 @@
+{
+  "H_columns": [],
+  "K_columns": [],
+  "K_left_inverse": [],
+  "base": null,
+  "claim": {
+    "K_over_O_size": 1,
+    "K_rank": 0,
+    "O_basis": [],
+    "perfect": true,
+    "scalar_phase_factorization": true
+  },
+  "correction_columns": [],
+  "denominator": 2,
+  "format": "four-reader-lattices-v1",
+  "scalar_lift": {
+    "letter_exponents": [
+      3,
+      1,
+      8,
+      0,
+      8,
+      0,
+      8,
+      0
+    ],
+    "modulus": 9
+  },
+  "weights": []
+}
