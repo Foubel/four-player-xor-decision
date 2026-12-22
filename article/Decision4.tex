@@ -504,25 +504,50 @@ Fouad Belhia reports using OpenAI Codex (GPT-6.3 Astra) as the primary tool for 
 Codex developed the mathematical approach and proofs, searched for counterexamples and prior work, drafted and revised the text, and wrote the Lean development, algorithms and tests using the libraries credited in the repository. Fouad Belhia also used Anthropic's Claude to help check the arguments. Neither AI review nor machine verification constitutes independent human peer review.
 
 \clearpage
-\Needspace{10\baselineskip}\subsection{References}
-\begingroup\small
-\newcommand{\entry}[2]{\par\hangindent=1.35em\hangafter=1\textbf{#1} #2\par}
-\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
-\entry{Belhia, F. (contributor).}{Perfect four-player XOR games with exponentially small classical bias. \href{https://hexagonmath.org/2612.05697v1}{Hexagon 2612.05697v1}.}
-\entry{Bene Watts, A.}{Identifying perfect nonlocal games. PhD thesis, MIT, 2021, Chapter 6, p.~229.}
-\entry{Bene Watts, A., Harrow, A.~W., Kanwar, G. and Natarajan, A.}{Algorithms, bounds, and strategies for entangled XOR games. ITCS 2019. Full version \arx{1801.00821}.}
-\entry{Bene Watts, A. and Helton, J.~W.}{3XOR games with perfect commuting operator strategies have perfect tensor product strategies and are decidable in polynomial time. \arx{2010.16290v2}, especially pp.~14 and~57.}
-\entry{Bene Watts, A., Helton, J.~W. and Klep, I.}{Noncommutative Nullstellens\"atze and perfect games. \arx{2111.14928}.}
-\entry{Braverman, M. and Minzer, D.}{Parallel repetition for \(k\)-player XOR games. \arx{2610.30455}.}
-\entry{Bridson, M.~R., Howie, J., Miller III, C.~F. and Short, H.}{On the finite presentation of subdirect products and the nature of residually free groups. \arx{1205.6175}.}
-\entry{Brown, R., Johnson, D.~L. and Robertson, E.~F.}{Some computations of non-abelian tensor products of groups. Journal of Algebra 111 (1987), 177--202.}
-\entry{Donadze, G., Inassaridze, N. and Porter, T.}{\(N\)-fold \v Cech derived functors and generalised Hopf type formulas. \arx{math/0303050}.}
-\entry{He, Z.}{Three-question robustness and the minimum Klein obstruction in four-player XOR games. \href{https://doi.org/10.5281/zenodo.24799281}{Zenodo 24799281} (2026).}
-\entry{He, Z.}{Exact group criteria for state-dependent parity beyond two contexts. \href{https://doi.org/10.5281/zenodo.24766568}{Zenodo 24766568} (2026).}
-\entry{Hughes, J.~A. and Helton, J.~W.}{The satisfiability threshold for \(K\)-XOR games. \arx{2505.01628}.}
-\entry{Kannan, R. and Bachem, A.}{Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix. SIAM Journal on Computing 8 (1979), 499--507.}
-\entry{Mayr, P. and Ru\v{s}kuc, N.}{Generating subdirect products. \arx{1802.09325}.}
-\entry{Tang, Z., Zhu, C., Bai, G., Wang, X. and Chen, R.}{A sharp local-question threshold for GHZ-equatorial completeness in four-player XOR games. \arx{2608.11139}.}
+\begingroup
+% Keep the unnumbered hanging layout while using standard bibliography entries.
+\makeatletter
+\renewenvironment{thebibliography}[1]{%
+  \Needspace{10\baselineskip}\subsection{References}
+  \small
+  \usecounter{enumiv}%
+  % hyperref uses its saved copy of \item for bibliography anchors.
+  \renewcommand{\item}{\par\refstepcounter{enumiv}\hangindent=1.35em\hangafter=1}%
+  \let\H@item\item
+}{\par}
+\makeatother
+\begin{thebibliography}{99}
+\bibitem{Belhia}
+\textbf{Belhia, F. (contributor).} Perfect four-player XOR games with exponentially small classical bias. \href{https://hexagonmath.org/2612.05697v1}{Hexagon 2612.05697v1}.
+\bibitem{WattsThesis}
+\textbf{Bene Watts, A.} Identifying perfect nonlocal games. PhD thesis, MIT, 2021, Chapter 6, p.~229.
+\bibitem{WHKN}
+\textbf{Bene Watts, A., Harrow, A.~W., Kanwar, G. and Natarajan, A.} Algorithms, bounds, and strategies for entangled XOR games. ITCS 2019. Full version \href{https://arxiv.org/abs/1801.00821}{arXiv:1801.00821}.
+\bibitem{WH}
+\textbf{Bene Watts, A. and Helton, J.~W.} 3XOR games with perfect commuting operator strategies have perfect tensor product strategies and are decidable in polynomial time. \href{https://arxiv.org/abs/2010.16290v2}{arXiv:2010.16290v2}, especially pp.~14 and~57.
+\bibitem{WHK}
+\textbf{Bene Watts, A., Helton, J.~W. and Klep, I.} Noncommutative Nullstellens\"atze and perfect games. \href{https://arxiv.org/abs/2111.14928}{arXiv:2111.14928}.
+\bibitem{BM}
+\textbf{Braverman, M. and Minzer, D.} Parallel repetition for \(k\)-player XOR games. \href{https://arxiv.org/abs/2610.30455}{arXiv:2610.30455}.
+\bibitem{BHMS}
+\textbf{Bridson, M.~R., Howie, J., Miller III, C.~F. and Short, H.} On the finite presentation of subdirect products and the nature of residually free groups. \href{https://arxiv.org/abs/1205.6175}{arXiv:1205.6175}.
+\bibitem{BJR}
+\textbf{Brown, R., Johnson, D.~L. and Robertson, E.~F.} Some computations of non-abelian tensor products of groups. Journal of Algebra 111 (1987), 177--202.
+\bibitem{DIP}
+\textbf{Donadze, G., Inassaridze, N. and Porter, T.} \(N\)-fold \v Cech derived functors and generalised Hopf type formulas. \href{https://arxiv.org/abs/math/0303050}{arXiv:math/0303050}.
+\bibitem{HeKlein}
+\textbf{He, Z.} Three-question robustness and the minimum Klein obstruction in four-player XOR games. \href{https://doi.org/10.5281/zenodo.24799281}{Zenodo 24799281} (2026).
+\bibitem{HeParity}
+\textbf{He, Z.} Exact group criteria for state-dependent parity beyond two contexts. \href{https://doi.org/10.5281/zenodo.24766568}{Zenodo 24766568} (2026).
+\bibitem{HH}
+\textbf{Hughes, J.~A. and Helton, J.~W.} The satisfiability threshold for \(K\)-XOR games. \href{https://arxiv.org/abs/2505.01628}{arXiv:2505.01628}.
+\bibitem{KB}
+\textbf{Kannan, R. and Bachem, A.} Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix. SIAM Journal on Computing 8 (1979), 499--507.
+\bibitem{MR}
+\textbf{Mayr, P. and Ru\v{s}kuc, N.} Generating subdirect products. \href{https://arxiv.org/abs/1802.09325}{arXiv:1802.09325}.
+\bibitem{TZBWC}
+\textbf{Tang, Z., Zhu, C., Bai, G., Wang, X. and Chen, R.} A sharp local-question threshold for GHZ-equatorial completeness in four-player XOR games. \href{https://arxiv.org/abs/2608.11139}{arXiv:2608.11139}.
+\end{thebibliography}
 \endgroup
 
 \clearpage
